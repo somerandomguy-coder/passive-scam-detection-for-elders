@@ -36,6 +36,7 @@ object MessageChecks {
             }
         }
         MessageCheckNotifications.refreshStatus(ctx)
+        DailySummary.sync(ctx)
         onChanged?.invoke()
     }
 }

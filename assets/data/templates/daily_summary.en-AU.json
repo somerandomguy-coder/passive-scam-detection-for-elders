@@ -1,0 +1,31 @@
+{
+  "note": "Wording for the 'set and forget' experiment: the Home counts line and the evening summary notification. Read by lib/ui/zero_ui/daily_summary.dart and DailySummary.kt. Counts only: never a message, sender, link or number from a message. Never say 'safe' (AGENTS.md rule 1): a quiet day is 'No strong scam signs'. {n} is a whole number.",
+  "version": "zero-ui-2026-12-05",
+  "home": {
+    "prefix": "Today: ",
+    "checked_none": "no messages checked yet",
+    "checked_one": "1 message checked",
+    "checked_many": "{n} messages checked",
+    "warnings_none": "no warnings",
+    "warnings_one": "1 warning",
+    "warnings_many": "{n} warnings",
+    "unreadable_one": "1 message was hidden by its app. Check it yourself before you pay.",
+    "unreadable_many": "{n} messages were hidden by their apps. Check them yourself before you pay."
+  },
+  "summary": {
+    "title": "Pausentry today",
+    "title_paused": "Pausentry is paused",
+    "none_checked": "No new messages to check today. Pausentry is still on.",
+    "checked_one": "Today Pausentry checked 1 message.",
+    "checked_many": "Today Pausentry checked {n} messages.",
+    "quiet": "No strong scam signs. Still check before you pay anyone.",
+    "stop_one": "1 looked like a scam.",
+    "stop_many": "{n} looked like scams.",
+    "check_one": "1 was worth checking first.",
+    "check_many": "{n} were worth checking first.",
+    "after_warning": "Nothing else needed, unless you replied or paid. If you did, call your bank using the number on your card.",
+    "unreadable_one": "1 message was hidden by its app, so check it yourself.",
+    "unreadable_many": "{n} messages were hidden by their apps, so check them yourself.",
+    "paused": "New messages are not being checked. Tap Resume to start again."
+  }
+}
