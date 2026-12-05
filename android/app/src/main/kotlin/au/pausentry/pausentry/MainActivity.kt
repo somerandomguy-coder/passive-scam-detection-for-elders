@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
+import android.view.WindowManager
 import android.service.notification.NotificationListenerService
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -58,10 +59,12 @@ class MainActivity : FlutterActivity() {
                     // reminder. (Leaving without a choice keeps it.)
                     if (openAlertId >= 0) MessageCheckNotifications.cancel(this, openAlertId)
                     openAlertId = -1
+                    alertDone()
                     result.success(null)
                 }
                 "alertClosed" -> {
                     val leaveApp = call.argument<Boolean>("leaveApp") == true
+                    alertDone()
                     leaveLockScreen()
                     // "I won't reply": back to where the user was.
                     if (leaveApp && interrupted) moveTaskToBack(true)
@@ -118,7 +121,27 @@ class MainActivity : FlutterActivity() {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
         }
+        // Found on the phone: the lock-screen timeout (~10 s) turned the
+        // screen off mid-pause and the warning was lost. Keep the screen on
+        // for a while, and keep the warning over the lock screen until the
+        // user chooses, so waking the phone shows it again.
+        alertUnanswered = true
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        keepOnTimer.removeCallbacksAndMessages(null)
+        keepOnTimer.postDelayed({
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }, KEEP_ON_MS)
         return true
+    }
+
+    private var alertUnanswered = false
+    private val keepOnTimer = android.os.Handler(android.os.Looper.getMainLooper())
+
+    /** The warning was answered or closed: normal screen and lock behaviour. */
+    private fun alertDone() {
+        alertUnanswered = false
+        keepOnTimer.removeCallbacksAndMessages(null)
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
     /** Stop showing over the lock screen; if locked, the lock screen returns. */
@@ -131,7 +154,9 @@ class MainActivity : FlutterActivity() {
 
     override fun onStop() {
         super.onStop()
-        leaveLockScreen()
+        // An unanswered STOP stays over the lock screen (screen timed out or
+        // the user pressed power); otherwise never stay usable while locked.
+        if (!alertUnanswered) leaveLockScreen()
         inputs?.release() // never keep the microphone in the background
         takeover?.stop() // stop reading aloud when the user leaves
     }
@@ -280,6 +305,9 @@ class MainActivity : FlutterActivity() {
     }
 
     companion object {
+        /** How long an unanswered STOP keeps the screen on. */
+        private const val KEEP_ON_MS = 60_000L
+
         const val CHANNEL = "au.pausentry/message_checks"
         private const val REQ_NOTIFY = 4201
         private const val MAX_SHARED = 5_000
