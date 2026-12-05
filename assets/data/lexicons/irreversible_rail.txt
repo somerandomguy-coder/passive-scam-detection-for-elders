@@ -1,0 +1,9 @@
+# lex.irreversible_rail: asks to pay by gift card, crypto or Bitcoin ATM (money can't be got back)
+bitcoin atm
+crypto atm
+bitcoin machine
+crypto machine
+wallet address
+/(pay|paying|payment|send|buy|purchase|deposit|get|top up)( with| in| using| by| me| us)? .{0,25}(gift ?cards?|itunes|google play|steam|vouchers?|bitcoin|btc|crypto(currency)?|usdt|tether|ethereum)(?![a-z])/
+/(gift ?card|voucher|itunes|google play|steam) .{0,20}(codes?|numbers?)(?![a-z])/
+/scratch .{0,20}(code|back)(?![a-z])/

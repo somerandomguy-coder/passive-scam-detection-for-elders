@@ -1,0 +1,14 @@
+# lex.high_returns: investment promises
+guaranteed return
+guaranteed returns
+guaranteed profit
+risk free
+risk-free
+no risk
+double your money
+passive income
+/\d+% (per|a|each|every) (day|week|month)(?![a-z])/
+/earn \$?\d[\d,]* (per|a|each) (day|week)(?![a-z])/
+trading platform
+investment opportunity
+crypto investment

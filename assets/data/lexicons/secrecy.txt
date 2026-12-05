@@ -1,0 +1,9 @@
+# lex.secrecy: tells you not to tell anyone
+/(don't|dont|do not|never) (tell|mention|say anything to|talk to|inform) .{0,30}(bank|staff|teller|family|anyone|anybody|police|children|kids|son|daughter)(?![a-z])/
+keep this between us
+keep this secret
+keep it secret
+keep it confidential
+this is confidential
+strictly confidential
+/(bank staff|teller|branch staff) (may|might|could) be (involved|in on it|corrupt)(?![a-z])/

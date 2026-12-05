@@ -1,6 +1,16 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Message checks proof of concept: show the status and scam-warning
+         notifications (runtime permission on Android 13+). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- STOP warnings can open as a full-screen alert (Android 14+: the user
+         allows this in Settings). Not "display over other apps". -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
+    <!-- "Check a phone call": the user describes the call in their own words.
+         On-device speech recognition only, only while they tap Talk.
+         Never call audio. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
-        android:label="pausentry"
+        android:label="Pausentry"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
@@ -24,7 +34,41 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Share -> Pausentry, from any app that shares text. -->
+            <intent-filter android:label="Check with Pausentry">
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="text/plain"/>
+            </intent-filter>
         </activity>
+        <!-- Select text in any app -> "Check with Pausentry" in the menu. -->
+        <activity-alias
+            android:name=".CheckSelectedText"
+            android:targetActivity=".MainActivity"
+            android:label="Check with Pausentry"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="text/plain"/>
+            </intent-filter>
+        </activity-alias>
+        <!-- Message checks (proof of concept). Reads the text of notifications
+             from messaging apps the user chose, on the device only. Needs the
+             user to grant Notification access in Settings. Not an
+             accessibility service, no overlays, no screen capture. -->
+        <service
+            android:name=".MessageCheckService"
+            android:label="Pausentry message checks"
+            android:exported="false"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService"/>
+            </intent-filter>
+        </service>
+        <receiver
+            android:name=".StatusActionReceiver"
+            android:exported="false"/>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
@@ -40,6 +84,10 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- Lets us find the phone's speech recogniser (Android 11+). -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
         </intent>
     </queries>
 </manifest>

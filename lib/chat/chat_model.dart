@@ -1,4 +1,4 @@
-// Owner: Builder B. Keep free of package:flutter so it is unit-testable.
+// Keep free of package:flutter so it is unit-testable.
 import '../engine/models.dart';
 
 class ChatTurn {

@@ -1,0 +1,13 @@
+# lex.romance_money: someone you met online asks for money
+my love
+my darling
+sweetheart
+my dear
+stuck overseas
+stuck at the airport
+plane ticket
+/(customs|clearance) (fee|charge) to release(?![a-z])/
+medical bills
+/(send|lend|loan) me .{0,20}(money|\$)(?![a-z])/
+oil rig
+peacekeeping

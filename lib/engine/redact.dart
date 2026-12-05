@@ -1,4 +1,4 @@
-// Pure Dart: do not import package:flutter here. Owner: Builder A.
+// Pure Dart: do not import package:flutter here.
 //
 // Tier-1 step 2 (docs/02 §1): remove personal data on the device, before any
 // network call (AGENTS.md rule 4). URLs, brand names and the sender line are

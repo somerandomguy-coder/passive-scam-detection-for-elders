@@ -1,0 +1,131 @@
+# Pausentry plain-English templates (en-AU).
+#
+# This is the app's voice when the LLM is off, and the fallback when the
+# LLM's answer fails the output guard. Every line must make sense on its own.
+#
+# Writing rules (tested in test/chat/templates_test.dart):
+#   * Grade-6 reading level. Short sentences. Talk to "you". No blame.
+#   * Never write "safe", "100%" or "guaranteed".
+#   * Never write a phone number or web address here. Numbers come only from
+#     the Official-Channel Directory through the {phone} slot (AGENTS.md rule 3).
+#
+# Slots: {entity} organisation name · {phone} verified directory number ·
+#        {app} official app name · {days} domain age · {name} = {entity}
+#        {reasons} top reasons as a sentence list · {action} the main action
+
+version: en-AU-2026-12-05
+
+headlines:
+  NO_STRONG_SIGNS: "No strong scam signs found. But still check before you pay or share anything."
+  CHECK: "CHECK before you do anything."
+  STOP: "STOP. This looks like a scam."
+  PROTECT: "Let's protect you now."
+
+# One short line under the headline, sets the tone for each band.
+band_intro:
+  NO_STRONG_SIGNS: "We didn't find the usual scam signs. Scammers change their tricks, so check it yourself before you pay."
+  CHECK: "We can't tell yet if this is real. Let's check it together, the careful way."
+  STOP: "Please don't reply, tap or pay. Take a breath. You have time."
+  PROTECT: "This happens to many careful people. It is not your fault. Let's do the next steps one at a time."
+
+# Action sentences. The engine picks the first variant whose slots it can
+# fill: with_phone needs a verified directory number, with_app needs an app.
+actions:
+  DO_NOT_TAP:
+    generic: "Don't tap the link and don't reply."
+  HANG_UP_CALL_BACK:
+    with_phone: "Hang up. Then call {entity} yourself on {phone}."
+    generic: "Hang up. Then call them back on a number you find yourself, like the one on your card or bill."
+  CONTACT_OFFICIAL:
+    with_app: "Open the {app} yourself to check. Don't use the link in the message."
+    with_phone: "Call {entity} yourself on {phone} to check."
+    generic: "Check with them using a number or app you find yourself, not one in the message."
+  REPORT:
+    generic: "Report it to Scamwatch. It helps stop the scammers reaching other people."
+  CALL_BANK_NOW:
+    with_phone: "Call your bank now on {phone}. Tell them what happened and ask them to stop the payment."
+    generic: "Call your bank now on the number on the back of your card. Tell them what happened and ask them to stop the payment."
+  ASK_MY_PERSON:
+    generic: "Show this to someone you trust before you do anything."
+  IDCARE:
+    with_phone: "Call IDCARE on {phone}. They help for free when your details have been stolen."
+    generic: "Contact IDCARE. They help for free when your details have been stolen."
+  LIFELINE:
+    with_phone: "If you feel upset, you can call Lifeline on {phone}. They are there day and night."
+    generic: "If you feel upset, you can call Lifeline. They are there day and night."
+  CHANGE_PASSWORD:
+    generic: "Change your password now. Use a new one you haven't used anywhere else."
+  STILL_CHECK:
+    generic: "If it later asks for money, a code or your details, check with them first using a number you already know."
+  REMOVE_REMOTE_APP:
+    generic: "Turn off the device's internet, then ask someone you trust to help remove the app they asked you to install."
+
+# "Tip for next time", one per tactic. Shown at the end of STOP and PROTECT.
+teach_back:
+  impersonation: "Tip for next time: anyone can pretend to be your bank or the government. Contact them yourself, using a number you already know."
+  urgency: "Tip for next time: a real company will give you time. Rushing you is a trick to stop you thinking."
+  secrecy: "Tip for next time: if someone tells you to keep it secret, that is a warning sign. Talk to someone you trust."
+  threat: "Tip for next time: police and the tax office don't threaten to arrest you over the phone."
+  too_good_to_be_true: "Tip for next time: if a prize or deal seems too good to be true, it usually is."
+  remote_access: "Tip for next time: never let a caller control your computer or phone, even if they say they are fixing it."
+  family_emergency: "Tip for next time: if a family member asks for money from a new number, call them on their old number first."
+  payment_method: "Tip for next time: no real company asks you to pay with gift cards or crypto."
+  default: "Tip for next time: stop and check with someone you trust before you pay or share a code."
+
+# Fact-check sentences (override the defaults in lib/engine/facts/fact_copy.dart).
+facts:
+  F_URL_IS_OFFICIAL_DOMAIN: "The link goes to {name}'s real website. Still, open the app or website yourself instead of tapping the link."
+  F_LOOKALIKE_DOMAIN: "The link is made to look like {name}'s website, but it is not their real website."
+  F_LOOKALIKE_DOMAIN_GENERIC: "The link is made to look like a real company's website, but it is a different website."
+  F_FEED_HIT: "This link is on a list of known scam websites."
+  F_NEW_DOMAIN: "The website in the message was set up only {days} ago."
+  F_FOREIGN_SENDER_FOR_AU_BRAND: "It came from an overseas number, not from {name}."
+  F_CALLER_NUMBER_MATCHES: "The number looks like {name}'s real number. But scammers can fake the number that shows on your phone. Hang up and call them back yourself."
+
+# Suggested-reply buttons in the chat, and the template answer for each.
+# keywords: used by the template chat model to match typed questions.
+# answers: by band, with "default" used when a band has no entry.
+chips:
+  - id: why_scam
+    label: "Why is it a scam?"
+    keywords: [why, scam, how do you know, what's wrong, suspicious, fake]
+    answers:
+      NO_STRONG_SIGNS: "We didn't find strong scam signs. But that is not a promise it's real. {action}"
+      CHECK: "We can't be sure it's a scam. Here is what made us careful: {reasons} {action}"
+      default: "Here is what we found: {reasons} {action}"
+
+  - id: what_to_do
+    label: "What should I do?"
+    keywords: [what do i do, what should i do, what now, next, help, do now]
+    answers:
+      default: "{action}"
+
+  - id: already_did_it
+    label: "I already did it"
+    keywords: [already, i paid, i tapped, i clicked, i gave, i sent, too late, i did]
+    answers:
+      default: "It's good you told me. This happens to many careful people. Let's act now. {action}"
+
+  - id: could_be_real
+    label: "Could it be real?"
+    keywords: [real, genuine, legit, legitimate, true, really from, sure]
+    answers:
+      NO_STRONG_SIGNS: "It might be real. The only way to know is to check yourself. {action}"
+      CHECK: "It might be. The careful way to find out is to check yourself, not through the message. {action}"
+      default: "It is very unlikely. {reasons} If you want to be sure, check yourself. {action}"
+
+  - id: knew_my_name
+    label: "They knew my name"
+    keywords: [my name, knew, know me, address, details, my number, personal]
+    answers:
+      default: "Scammers often get names and addresses from old data leaks. Knowing your details does not prove they are real. {action}"
+
+  - id: ask_my_person
+    label: "Ask my person"
+    keywords: [family, son, daughter, friend, show someone, ask someone, person]
+    answers:
+      default: "Good idea. Show this to someone you trust before you do anything. You can use the Share button to send them this check."
+
+# When the template chat can't match the question.
+chat_fallback:
+  default: "I'm not sure about that one. The main thing is: {action}"

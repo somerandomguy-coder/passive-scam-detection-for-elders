@@ -222,7 +222,9 @@ Likelihood and consequence are kept as separate fields (ISO 31000 5-point scales
 
 ---
 
-## 8. Hackathon build plan
+## 8. Hackathon build plan (v1, historical)
+
+*Superseded by [`04-roadmap.md`](04-roadmap.md), which tracks what is built. §10 lists the changes the prototype made to this plan.*
 
 **Stack:** superseded by [`03-mobile-implementation.md`](03-mobile-implementation.md): a Flutter app (Android first) with an on-device Dart engine and a small local LLM served by Ollama for the demo.
 
@@ -256,3 +258,30 @@ Likelihood and consequence are kept as separate fields (ISO 31000 5-point scales
 2. Do we include an Android-only "call context" signal (active call + recently installed remote-access app)? It's a strong signal, but Google is closing these APIs and Play policy restricts package queries. The current recommendation is to skip it.
 3. Who curates and keeps the Official-Channel Directory current (numbers and domains, `verified_at` date)? It's the single most trusted data in the product.
 4. Legal check before the pilot: false "no strong signs" liability (ACL s18), and confirm the voice-line design doesn't count as interception.
+
+---
+
+## 10. Changes since v1 (December 2026)
+
+The prototype made these changes to the plan above. Each keeps the fixed points in §0
+(rules decide, never "safe", redact first, no surveillance, no call audio).
+
+1. **New-message checks (opt-in).** With the user's permission, Android Notification access
+   lets Pausentry check each new notification from the messaging apps they choose, on the
+   phone, with the full engine. Message text stays in memory and is never stored. This
+   replaces "the user must remember to check" with "the user is warned", without an
+   accessibility service or drawing over other apps.
+2. **STOP warnings can take the full screen**, using Android's full-screen notification
+   (the same mechanism as alarm clocks), including over the lock screen. Leaving the warning
+   returns to the lock screen.
+3. **Screenshot OCR is in scope** as an input adapter: on the phone, one picture the user
+   picks each time.
+4. **Where the LLM runs:** §0 chose a cloud LLM for the hackathon and docs/03 used a laptop.
+   The target is now **on the phone**, so that no message content leaves the device. Cloud
+   in an Australian region on redacted text is the fallback if on-device quality isn't enough.
+   The decision is made in [roadmap](04-roadmap.md) Phase 4.
+5. **Interaction model is being tested** across four experiments
+   ([`ux-experiments/`](ux-experiments/README.md)), from fully passive to one-button.
+
+Open risks these add: store policy for Notification access and full-screen intents, and
+alert fatigue from false STOPs. See [roadmap](04-roadmap.md) §4 and §5.

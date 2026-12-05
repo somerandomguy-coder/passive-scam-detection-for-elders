@@ -1,10 +1,10 @@
-// Pure Dart: do not import package:flutter here. Owner: Builder A.
+// Pure Dart: do not import package:flutter here.
 //
 // Tier-1 step 3 (docs/02 §1): pull structured indicators out of the message.
 //
 // DECISION: extract() is meant to run on normalise() output BEFORE redaction,
 // in memory only. Redaction replaces body phone numbers with [PHONE], but the
-// numbers are evidence that Builder B's phone checks need. Only the redacted
+// numbers are evidence that the phone checks need. Only the redacted
 // text is ever displayed, stored, logged or sent anywhere (AGENTS.md rule 4).
 import 'dart:convert';
 
@@ -37,7 +37,7 @@ const Map<String, List<String>> kDefaultBrandAliases = {
   'optus': ['optus'],
 };
 
-/// Parses Builder B's brand_tokens.json (`{"tokens": {id: [token, …]}}`) and
+/// Parses brand_tokens.json (`{"tokens": {id: [token, …]}}`) and
 /// merges it with [kDefaultBrandAliases]. Returns the defaults if the JSON is
 /// missing or malformed: a bad data file must never crash a check.
 Map<String, List<String>> parseBrandTokens(String? json) {
@@ -314,7 +314,7 @@ final List<RegExp> phonePatterns = [
 ];
 
 /// Country calling codes → ISO 3166 alpha-2 (longest prefix wins).
-// DECISION: a simple table for now (task A1); Builder B's phone.dart may
+// DECISION: a simple table for now (task A1); facts/phone.dart may
 // replace it. +1 is NANP (US and Canada); we report "US".
 const Map<String, String> _callingCodes = {
   '61': 'AU',

@@ -1,0 +1,14 @@
+# lex.toll_parcel: toll or parcel "unpaid fee" pattern
+unpaid toll
+outstanding toll
+toll notice
+toll invoice
+unpaid toll fee
+redelivery fee
+delivery fee
+customs fee
+address incomplete
+incomplete address
+/(parcel|package|delivery) .{0,40}(held|on hold|could not be delivered|undeliverable|unable to be delivered|failed|returned)(?![a-z])/
+/(update|confirm) your (delivery )?address(?![a-z])/
+/pay .{0,20}(to release|for redelivery|to reschedule)(?![a-z])/

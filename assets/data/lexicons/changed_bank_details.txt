@@ -1,0 +1,9 @@
+# lex.changed_bank_details: invoice or supplier says the bank details changed
+/(our|my|the) (bank|banking|account|payment) details (have|has) (changed|been updated)(?![a-z])/
+new bank details
+updated bank details
+change of bank details
+new account details
+updated account details
+/(please )?(pay|send|transfer) .{0,30}(to|into) (our|my|the) new account(?![a-z])/
+do not use the old account

@@ -1,0 +1,159 @@
+{
+  "note": "DEMO rules for the message-checks proof of concept. Deterministic phrase matching only (no LLM). The Android listener matches with these; the app shows the plain/action sentences. Fallback only: the background check normally uses the real engine (lib/background_check.dart); these rules are used if it is unavailable or too slow, and results are then labelled SIMULATED. Phrases are lowercase; single words match as whole words. A rule fires when every group has at least one phrase present, plus a link if needs_link is true. Never put a phone number or web address in plain/action. 'unreadable' lists what a notification says when the app hides the message (lowercase, matched against the whole text); such messages get a gentle 'check it yourself' nudge, never a verdict. 'already_acted' is shown if the user taps 'I already replied or paid'.",
+  "version": "demo-2026-12-05",
+  "rules": [
+    {
+      "id": "DEMO_BANK_ACCOUNT_LINK",
+      "band": "STOP",
+      "groups": [
+        [
+          "commbank",
+          "netbank",
+          "nab",
+          "westpac",
+          "anz",
+          "bank",
+          "banking"
+        ],
+        [
+          "suspended",
+          "locked",
+          "unusual activity",
+          "verify",
+          "blocked",
+          "restricted",
+          "confirm your details"
+        ]
+      ],
+      "needs_link": true,
+      "plain": "It says it is from a bank and asks you to use a link to fix your account. Banks don't send links like this.",
+      "action": "Don't tap the link. Open your bank app yourself to check.",
+      "tactic": "impersonation"
+    },
+    {
+      "id": "DEMO_TOLL_PARCEL_LINK",
+      "band": "STOP",
+      "groups": [
+        [
+          "toll",
+          "linkt",
+          "e-toll",
+          "parcel",
+          "delivery",
+          "auspost",
+          "australia post"
+        ],
+        [
+          "unpaid",
+          "pay",
+          "fee",
+          "redeliver",
+          "redelivery",
+          "failed",
+          "outstanding",
+          "overdue"
+        ]
+      ],
+      "needs_link": true,
+      "plain": "It asks you to pay a toll or delivery fee through a link. This is a very common scam.",
+      "action": "Don't tap the link. Open the Linkt or AusPost app yourself to check.",
+      "tactic": "urgency"
+    },
+    {
+      "id": "DEMO_SAFE_ACCOUNT",
+      "band": "STOP",
+      "groups": [
+        [
+          "safe account",
+          "secure account",
+          "protect your money",
+          "move your money",
+          "transfer your savings"
+        ]
+      ],
+      "needs_link": false,
+      "plain": "It asks you to move your money to protect it. Real banks never ask you to do this.",
+      "action": "Don't move any money. Call your bank on the number on your card.",
+      "tactic": "impersonation"
+    },
+    {
+      "id": "DEMO_GIFT_CARD_CRYPTO",
+      "band": "STOP",
+      "groups": [
+        [
+          "gift card",
+          "gift cards",
+          "itunes card",
+          "google play card",
+          "bitcoin",
+          "crypto"
+        ],
+        [
+          "pay",
+          "buy",
+          "send",
+          "purchase"
+        ]
+      ],
+      "needs_link": false,
+      "plain": "It asks you to pay with gift cards or crypto. No real company or government asks for this.",
+      "action": "Don't buy or send anything. Talk to someone you trust first.",
+      "tactic": "payment_method"
+    },
+    {
+      "id": "DEMO_FAMILY_NEW_NUMBER",
+      "band": "CHECK",
+      "groups": [
+        [
+          "hi mum",
+          "hi mom",
+          "hi dad",
+          "new number",
+          "lost my phone",
+          "broke my phone",
+          "my phone broke"
+        ]
+      ],
+      "needs_link": false,
+      "plain": "It says a family member has a new number. Scammers often pretend to be family.",
+      "action": "Call your family member on the number you already have for them.",
+      "tactic": "family_emergency"
+    }
+  ],
+  "unreadable": {
+    "exact": [
+      "new message",
+      "new messages",
+      "message",
+      "sent you a message",
+      "sent a message",
+      "sent you a photo",
+      "sent a photo",
+      "sent a video",
+      "sent an attachment",
+      "sent a voice message",
+      "sent a sticker",
+      "sent a link",
+      "contents hidden",
+      "content hidden",
+      "message hidden",
+      "sensitive notification content hidden",
+      "notification content hidden",
+      "you have a new message"
+    ],
+    "regex": [
+      "^\\d+ new messages?$",
+      "^.{0,40} sent (you )?(a|an) (photo|video|attachment|message|voice message|sticker|link|reel|post)\\.?$"
+    ],
+    "min_length": 4
+  },
+  "already_acted": {
+    "headline": "Act now. You can still protect yourself.",
+    "steps": [
+      "If you gave bank details or paid, call your bank now. Use the number on your card or in your banking app.",
+      "If you shared a password or code, change your password now.",
+      "If you let someone onto your phone or computer, turn off its internet.",
+      "Tell someone you trust. This happens to many people. It is not your fault."
+    ]
+  }
+}

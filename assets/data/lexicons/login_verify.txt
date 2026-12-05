@@ -1,0 +1,13 @@
+# lex.login_verify: asks you to log in or verify through a link
+log in
+login
+log on
+sign in
+verify your account
+verify your identity
+confirm your details
+update your details
+reactivate
+unlock your account
+restore access
+/(verify|confirm|update|validate) (now|here|at|via|using|within)(?![a-z])/

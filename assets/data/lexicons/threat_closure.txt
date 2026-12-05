@@ -1,0 +1,7 @@
+# lex.threat_closure: threats to close, suspend or fine
+/(account|card|service|number|licence|tfn|mygov|medicare) .{0,20}(has been|is|will be) (suspended|locked|blocked|closed|cancelled|disconnected|frozen|deactivated|restricted)(?![a-z])/
+permanent closure
+permanently closed
+legal action
+/(fine|penalty|penalties) .{0,30}(apply|applied|will be|issued)(?![a-z])/
+debt collector
