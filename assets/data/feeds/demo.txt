@@ -1,0 +1,6 @@
+# Demo and test entries. NOT real feed data.
+# These are made-up scam domains from our docs and demo script, so the
+# demo gives the same STOP result even without a fresh feed.
+# One entry per line. A bare name blocks the whole host; a line with "/"
+# blocks only that exact URL.
+commbank-secure-au.help

@@ -1,0 +1,2 @@
+# URLhaus snapshot: empty until refreshed with an abuse.ch Auth-Key.
+#   URLHAUS_AUTH_KEY=... dart run tool/refresh_feeds.dart
