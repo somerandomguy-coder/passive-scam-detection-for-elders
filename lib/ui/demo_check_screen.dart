@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 
 import '../engine/engine.dart';
 import '../engine/models.dart';
+import 'band_style.dart';
 
 const demoText = 'ANZ: We noticed a sign-in from a new device. Reply with your '
     'login ID and password within 30 minutes or your account will be closed.';
@@ -47,15 +48,6 @@ class _DemoCheckScreenState extends State<DemoCheckScreen> {
     });
   }
 
-  // Band colours: grey / amber / orange / red. Never green. Dark text on a
-  // light fill for WCAG AA contrast.
-  static (Color fill, Color border) _colours(Band b) => switch (b) {
-        Band.noStrongSigns => (const Color(0xFFEDEDED), const Color(0xFF555555)),
-        Band.check => (const Color(0xFFFFF4D6), const Color(0xFF8A6100)),
-        Band.stop => (const Color(0xFFFFE8D6), const Color(0xFFB34700)),
-        Band.protect => (const Color(0xFFFDE2E2), const Color(0xFFB00020)),
-      };
-
   @override
   Widget build(BuildContext context) {
     const body = TextStyle(fontSize: 20, height: 1.4, color: _ink);
@@ -90,7 +82,7 @@ class _DemoCheckScreenState extends State<DemoCheckScreen> {
             ),
             if (v != null) ...[
               const SizedBox(height: 24),
-              _ResultCard(verdict: v, colours: _colours(v.band)),
+              _ResultCard(verdict: v),
             ],
           ],
         ),
@@ -101,14 +93,14 @@ class _DemoCheckScreenState extends State<DemoCheckScreen> {
 
 class _ResultCard extends StatelessWidget {
   final Verdict verdict;
-  final (Color, Color) colours;
-  const _ResultCard({required this.verdict, required this.colours});
+  const _ResultCard({required this.verdict});
 
   @override
   Widget build(BuildContext context) {
     const ink = Color(0xFF1A1A1A);
     const body = TextStyle(fontSize: 20, height: 1.4, color: ink);
-    final (fill, border) = colours;
+    final style = BandStyle.of(verdict.band);
+    final fill = style.fill, border = style.border;
     final actions = [...verdict.actions]
       ..sort((a, b) => a.priority.compareTo(b.priority));
     return Semantics(

@@ -8,6 +8,9 @@ class MessageChecksController extends ChangeNotifier {
   MessageCheckStatus status = const MessageCheckStatus();
   bool busy = false;
 
+  /// False when the Android side isn't there (desktop, web, tests).
+  bool supported = true;
+
   /// Set by the app to open a verdict or the settings screen.
   void Function(OpenPayload payload)? onOpen;
 
@@ -24,6 +27,8 @@ class MessageChecksController extends ChangeNotifier {
       notifyListeners();
     } catch (_) {
       // Not on Android (tests, desktop): stay off.
+      supported = false;
+      notifyListeners();
     }
   }
 
@@ -69,6 +74,9 @@ class MessageChecksController extends ChangeNotifier {
     notifyListeners();
     try {
       await f();
+    } catch (_) {
+      // Android side missing or failed: never crash, stay as we were.
+      supported = false;
     } finally {
       busy = false;
       notifyListeners();

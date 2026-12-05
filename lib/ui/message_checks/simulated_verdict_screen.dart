@@ -6,6 +6,8 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
+import '../../engine/models.dart';
+import '../band_style.dart';
 import 'message_checks_api.dart';
 
 class DemoRule {
@@ -45,12 +47,15 @@ class SimulatedVerdictScreen extends StatelessWidget {
         if (rules.rules[id] != null) rules.rules[id]!,
     ];
     // Band = highest band of the matched rules (never lowered, never green).
-    final stop = hits.any((r) => r.band == 'STOP' || r.band == 'PROTECT') ||
-        payload.band == 'STOP';
-    final headline =
-        stop ? 'STOP. This looks like a scam.' : 'CHECK before you do anything.';
-    final fill = stop ? const Color(0xFFFFE8D6) : const Color(0xFFFFF4D6);
-    final border = stop ? const Color(0xFFB34700) : const Color(0xFF8A6100);
+    var band = BandStyle.bandFromWire(payload.band);
+    for (final r in hits) {
+      band = maxBand(band, BandStyle.bandFromWire(r.band));
+    }
+    final headline = band.severity >= Band.stop.severity
+        ? 'STOP. This looks like a scam.'
+        : 'CHECK before you do anything.';
+    final style = BandStyle.of(band);
+    final fill = style.fill, border = style.border;
     const ink = Color(0xFF1A1A1A);
     const body = TextStyle(fontSize: 20, height: 1.4, color: ink);
     final action = hits.isEmpty

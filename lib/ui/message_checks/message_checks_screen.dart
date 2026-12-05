@@ -79,7 +79,11 @@ class MessageChecksScreen extends StatelessWidget {
                 if (s.knownApps.isEmpty)
                   const Text('Available on Android phones.', style: _body),
                 const SizedBox(height: 24),
-                if (!s.enabled)
+                if (!controller.supported)
+                  const Text(
+                      'Message checks work only on Android phones.',
+                      style: _body)
+                else if (!s.enabled)
                   _BigButton(
                     label: 'Turn on message checks',
                     onPressed: controller.busy ? null : controller.turnOn,
