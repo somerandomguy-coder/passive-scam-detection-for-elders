@@ -28,6 +28,8 @@ class MainActivity : FlutterActivity() {
         val ch = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
         channel = ch
         MessageChecks.onChanged = { runOnUiThread { ch.invokeMethod("stateChanged", null) } }
+        // Make sure the evening summary alarm exists (e.g. after an update).
+        DailySummary.sync(this)
         ch.setMethodCallHandler { call, result ->
             val prefs = MessageCheckPrefs(this)
             when (call.method) {
@@ -52,6 +54,7 @@ class MainActivity : FlutterActivity() {
                         prefs.paused = false
                         if (accessGranted()) NotificationListenerService.requestRebind(listener)
                         MessageCheckNotifications.refreshStatus(this)
+                        DailySummary.sync(this)
                     } else {
                         MessageChecks.apply(this, StatusActionReceiver.TURN_OFF)
                     }
@@ -62,6 +65,16 @@ class MainActivity : FlutterActivity() {
                         if (call.arguments as Boolean) StatusActionReceiver.PAUSE
                         else StatusActionReceiver.RESUME)
                     result.success(status())
+                }
+                "setSummary" -> {
+                    prefs.summaryOn = call.arguments as Boolean
+                    DailySummary.sync(this)
+                    result.success(status())
+                }
+                "showSummaryNow" -> {
+                    // Trial: lets testers see the evening summary straight away.
+                    DailySummary.show(this, force = true)
+                    result.success(null)
                 }
                 "setApps" -> {
                     @Suppress("UNCHECKED_CAST")
@@ -132,6 +145,12 @@ class MainActivity : FlutterActivity() {
             "enabled" to prefs.enabled,
             "paused" to prefs.paused,
             "apps" to prefs.apps.toList(),
+            "summaryOn" to prefs.summaryOn,
+            // Numbers only: what Home shows as "Today: ...".
+            "today" to prefs.today().let {
+                mapOf("checked" to it.checked, "stop" to it.stop,
+                    "check" to it.check, "unreadable" to it.unreadable)
+            },
             "knownApps" to MessageCheckPrefs.KNOWN_APPS.map { (id, label) ->
                 mapOf("id" to id, "label" to label)
             },

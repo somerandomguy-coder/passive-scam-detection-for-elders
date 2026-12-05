@@ -9,6 +9,8 @@
          On-device speech recognition only, only while they tap Talk.
          Never call audio. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Set and forget: re-schedule the evening summary after a restart. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <application
         android:label="Pausentry"
         android:name="${applicationName}"
@@ -69,6 +71,22 @@
         <receiver
             android:name=".StatusActionReceiver"
             android:exported="false"/>
+        <!-- Why? / I replied or paid / Read aloud / OK on a warning,
+             handled inside the notification. Only our own notifications
+             can reach it. -->
+        <receiver
+            android:name=".AlertActionReceiver"
+            android:exported="false"/>
+        <!-- Evening summary alarm, plus re-scheduling after a restart or an
+             app update (system broadcasts reach non-exported receivers). -->
+        <receiver
+            android:name=".DailySummaryReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
+        </receiver>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
@@ -88,6 +106,10 @@
         <!-- Lets us find the phone's speech recogniser (Android 11+). -->
         <intent>
             <action android:name="android.speech.RecognitionService"/>
+        </intent>
+        <!-- Lets "Read aloud" find the phone's text-to-speech engine (Android 11+). -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE"/>
         </intent>
     </queries>
 </manifest>

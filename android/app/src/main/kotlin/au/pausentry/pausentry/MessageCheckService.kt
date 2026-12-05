@@ -15,13 +15,19 @@ import android.service.notification.StatusBarNotification
  *  - reads only the text a messaging app puts in its notification (no screen
  *    content, no typed input, no passwords/PINs: those are never in a
  *    notification; Android 15+ also hides one-time codes from us);
- *  - checks it on the phone with deterministic demo rules;
- *  - never stores, logs or sends the text. Only matched rule ids are kept.
+ *  - checks it on the phone with the real deterministic engine (demo phrase
+ *    rules as a fallback);
+ *  - never stores, logs or sends the text. Only today's counts (numbers) are
+ *    kept, in MessageCheckPrefs.
  */
 class MessageCheckService : NotificationListenerService() {
 
     /** Recently alerted notification keys, in memory only, to avoid repeats. */
     private val recent = LinkedHashSet<Int>()
+
+    /** Messages already counted today, as hashes in memory only, so an app
+     *  re-posting the same notification isn't counted twice. */
+    private val counted = LinkedHashSet<Int>()
 
     /** When we last nudged about an unreadable message, per app (memory only). */
     private val lastNudge = HashMap<String, Long>()
@@ -64,6 +70,7 @@ class MessageCheckService : NotificationListenerService() {
         val parts = messageParts(n)
         if (parts.isNotEmpty() && parts.all { rules.isTooShort(it) && !rules.isUnreadable(it) }) return
         if (parts.isEmpty() || parts.all { rules.isUnreadable(it) }) {
+            countOnce(MessageCheckPrefs.COUNT_UNREADABLE, (sbn.key + parts).hashCode())
             // The app hid the message (or it's only a photo, or Android hid
             // a code). We can't check it, so nudge gently instead of staying
             // silent, at most once per app per quiet period.
@@ -78,6 +85,7 @@ class MessageCheckService : NotificationListenerService() {
         val text = parts.joinToString("\n")
         val key = sbn.key
         val isSms = sbn.packageName in SMS_APPS || sbn.packageName == "com.android.shell"
+        countOnce(MessageCheckPrefs.COUNT_CHECKED, (key + text).hashCode())
 
         // The REAL engine, in the background. If it isn't available in
         // time, fall back to the demo phrase rules so we still warn.
@@ -86,14 +94,30 @@ class MessageCheckService : NotificationListenerService() {
                 if (result.band == "NO_STRONG_SIGNS") null
                 else MessageCheckNotifications.Alert.fromEngine(result)
             } else {
-                rules.match(text)?.let { MessageCheckNotifications.Alert.fromDemo(it) }
+                rules.match(text)?.let { MessageCheckNotifications.Alert.fromDemo(it, rules) }
             } ?: return@check
 
             val dedupe = (key + alert.band + alert.why).hashCode()
             if (!recent.add(dedupe)) return@check
             if (recent.size > 50) recent.remove(recent.first())
             MessageCheckNotifications.postAlert(this, alert, label, dedupe)
+            countOnce(
+                if (alert.stop) MessageCheckPrefs.COUNT_STOP else MessageCheckPrefs.COUNT_CHECK,
+                dedupe)
         }
+    }
+
+    /**
+     * Adds one to today's count of [kind] (a number only, see
+     * MessageCheckPrefs), unless [hash] was already counted, then updates the
+     * status notification and any open app screen.
+     */
+    private fun countOnce(kind: String, hash: Int) {
+        if (!counted.add(kind.hashCode() * 31 + hash)) return
+        if (counted.size > 500) counted.remove(counted.first())
+        MessageCheckPrefs(this).count(kind)
+        MessageCheckNotifications.refreshStatus(this)
+        MessageChecks.onChanged?.invoke()
     }
 
     /** Checks messages already waiting in the notification shade (last day). */

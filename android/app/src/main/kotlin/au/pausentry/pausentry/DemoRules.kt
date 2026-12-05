@@ -15,6 +15,9 @@ class DemoRules private constructor(
     private val unreadableExact: Set<String> = emptySet(),
     private val unreadableRegex: List<Regex> = emptyList(),
     private val minLength: Int = 4,
+    /** "I already replied or paid" copy from the data file (no numbers, no links). */
+    val actedHeadline: String = "",
+    val actedSteps: List<String> = emptyList(),
 ) {
 
     data class Rule(
@@ -107,8 +110,13 @@ class DemoRules private constructor(
             val regex = u?.optJSONArray("regex")?.let { a ->
                 (0 until a.length()).map { Regex(a.getString(it)) }
             } ?: emptyList()
+            val acted = root.optJSONObject("already_acted")
+            val steps = acted?.optJSONArray("steps")?.let { a ->
+                (0 until a.length()).map { a.getString(it) }
+            } ?: emptyList()
             return DemoRules(root.optString("version", "demo"), rules, exact, regex,
-                u?.optInt("min_length", 4) ?: 4)
+                u?.optInt("min_length", 4) ?: 4,
+                acted?.optString("headline", "") ?: "", steps)
         }
 
         /** Lowercase, collapse whitespace. */
