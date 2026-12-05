@@ -1,0 +1,14 @@
+# lex.personal_id: asks for identity documents or details
+date of birth
+driver licence
+drivers licence
+driver's licence
+driving licence
+licence number
+passport
+tax file number
+tfn
+medicare number
+medicare card number
+mother's maiden name
+/(confirm|verify|update|provide|send) your (identity|id|personal details|details)(?![a-z])/

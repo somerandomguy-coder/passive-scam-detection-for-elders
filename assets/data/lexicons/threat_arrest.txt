@@ -1,0 +1,10 @@
+# lex.threat_arrest: threats of arrest, warrants, deportation or police.
+# Only threat phrasing: a plain mention of "jail" in a family chat must not match.
+arrest warrant
+warrant for your arrest
+warrant has been issued
+/(you|u) (will|could|may) (be|get) (arrested|deported|jailed|sent to (jail|prison))(?![a-z])/
+/(police|officers|afp) (will|are going to) (come|arrest|attend|visit)(?![a-z])/
+/(face|facing) (arrest|deportation|jail|prison|criminal charges)(?![a-z])/
+/(your )?visa (will be|has been) (cancelled|revoked)(?![a-z])/
+/(tax|ato) (debt|evasion|fraud) .{0,40}(police|arrest|court|warrant)(?![a-z])/

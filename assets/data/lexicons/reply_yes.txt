@@ -1,0 +1,5 @@
+# lex.reply_yes: asks you to reply to confirm
+/reply (yes|y|1|ok|confirm)(?![a-z])/
+/text (yes|y) to(?![a-z])/
+reply to this message to
+/reply .{0,10} to (confirm|continue|claim|avoid)(?![a-z])/

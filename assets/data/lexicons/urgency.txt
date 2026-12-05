@@ -1,0 +1,15 @@
+# lex.urgency: rushes you
+urgent
+urgently
+immediately
+act now
+right away
+as soon as possible
+asap
+final notice
+final reminder
+final warning
+last chance
+/within \d+ ?(hours?|hrs?|h|minutes?|mins?|days?)(?![a-z])/
+before midnight
+expires today

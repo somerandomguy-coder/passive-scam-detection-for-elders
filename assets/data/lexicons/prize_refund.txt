@@ -1,0 +1,13 @@
+# lex.prize_refund: prizes, refunds and rebates you didn't ask for
+you have won
+you've won
+you won
+prize
+winner
+lottery
+claim your reward
+claim your refund
+/(tax|ato|medicare|energy|overpayment) (refund|rebate)(?![a-z])/
+/(refund|rebate|compensation) of \$?\d/
+you are eligible for a refund
+unclaimed

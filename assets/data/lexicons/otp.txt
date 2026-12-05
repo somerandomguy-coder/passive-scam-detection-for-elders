@@ -1,0 +1,11 @@
+# lex.otp: mentions of one-time codes (context only; a real bank code text also matches)
+verification code
+security code
+one time code
+one-time code
+one time password
+otp
+netcode
+/\d-digit code(?![a-z])/
+/code (is|:) ?\d{4,8}/
+/\d{4,8} is your .{0,20}code(?![a-z])/

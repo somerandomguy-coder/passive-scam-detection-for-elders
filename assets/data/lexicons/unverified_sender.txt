@@ -1,0 +1,3 @@
+# lex.unverified_sender: SMS Sender ID Register shows "Unverified" (since July 2026)
+unverified
+unverified sender

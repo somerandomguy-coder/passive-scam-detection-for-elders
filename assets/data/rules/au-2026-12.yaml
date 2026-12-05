@@ -1,0 +1,459 @@
+# Pausentry rules, AU, December 2026. Owner: Builder A. Format: docs/02 §2.2.
+#
+# Types (docs/02 §2.1):
+#   invariant  something no real organisation does. Sets a floor. Never offset.
+#   heuristic  suspicious, but real messages sometimes do it. Adds points.
+#              A verified fact (offset_by) can cancel it.
+#   context    not suspicious alone. Sets consequence (and sometimes a floor).
+#
+# `plain:` is shown on the verdict card as it is: grade-6 English, second
+# person, no blame, makes sense on its own. {brand} = the claimed brand.
+#
+# Call question ids used by call_answer (defined in call_questions.yaml, A4):
+#   q_safe_account q_remote_access q_read_code q_gift_crypto q_secrecy
+#   q_threat q_family_emergency q_claimed_bank q_claimed_gov q_claimed_telco
+#   q_claimed_tech q_stay_on_line q_already_acted
+#
+# action: codes match Builder B's templates/en-AU.yaml `actions:` keys; tactic:
+# names match its `teach_back:` keys where one fits.
+#
+# Builder B's directory adds INV_DIR_<ENTITY>_<NEVER_DOES> rules at load time
+# (RuleSet.fromYaml extraRules).
+
+version: au-2026-12
+
+rules:
+  # ---------------------------------------------------------------------------
+  # Invariants: text and call (docs/01 §4.2)
+  # ---------------------------------------------------------------------------
+  - id: INV_SAFE_ACCOUNT
+    type: invariant
+    modality: [text, call]
+    match:
+      any:
+        - any_phrase: [lex.safe_account]
+        - call_answer: { q_safe_account: yes }
+    floor: STOP
+    consequence: 5
+    tactic: impersonation
+    plain: "They asked you to move money to a 'safe account'. Real banks never do this."
+    action: HANG_UP_CALL_BACK
+
+  - id: INV_REMOTE_ACCESS
+    type: invariant
+    modality: [text, call]
+    match:
+      any:
+        - any_phrase: [lex.remote_access]
+        - call_answer: { q_remote_access: yes }
+    floor: STOP
+    consequence: 5
+    tactic: remote_access
+    plain: "They asked you to install an app or share your screen. This lets them control your device."
+    action: HANG_UP_CALL_BACK
+
+  - id: INV_OTP_READOUT
+    type: invariant
+    modality: [text, call]
+    match:
+      any:
+        - any_phrase: [lex.otp_readout]
+        - call_answer: { q_read_code: yes }
+    floor: STOP
+    consequence: 4
+    tactic: impersonation
+    plain: "They asked you to tell them a code sent to your phone. Never share these codes with anyone."
+    action: HANG_UP_CALL_BACK
+
+  - id: INV_IRREVERSIBLE_RAIL
+    type: invariant
+    modality: [text, call]
+    match:
+      any:
+        - any_phrase: [lex.irreversible_rail]
+        - call_answer: { q_gift_crypto: yes }
+    floor: STOP
+    consequence: 5
+    tactic: payment_method
+    plain: "They want payment by gift card, crypto or a Bitcoin machine. Money sent this way can't be got back."
+    action: HANG_UP_CALL_BACK
+
+  - id: INV_AUTHORITY_THREAT
+    type: invariant
+    modality: [text, call]
+    match:
+      any:
+        - any_phrase: [lex.threat_arrest]
+        - call_answer: { q_threat: yes }
+    floor: STOP
+    consequence: 4
+    tactic: threat
+    plain: "They threatened you with arrest, police or deportation. Government agencies don't do this."
+    action: HANG_UP_CALL_BACK
+
+  - id: INV_SECRECY_MONEY
+    type: invariant
+    modality: [text, call]
+    match:
+      all:
+        - any:
+            - any_phrase: [lex.secrecy]
+            - call_answer: { q_secrecy: yes }
+        - any:
+            - indicator: asks contains payment
+            - indicator: asks contains safe_account
+            - indicator: asks contains gift_card
+            - indicator: asks contains crypto
+            - any_phrase: [lex.payment_request, lex.safe_account, lex.irreversible_rail]
+            - call_answer: { q_safe_account: yes, q_gift_crypto: yes }
+    floor: STOP
+    consequence: 5
+    tactic: secrecy
+    plain: "They told you to keep a money request secret. Scammers do this so no one can warn you."
+    action: HANG_UP_CALL_BACK
+
+  - id: STATE_ALREADY_ACTED
+    type: invariant
+    modality: [text, call]
+    match:
+      any:
+        - any_phrase: [lex.already_acted]
+        - call_answer: { q_already_acted: yes }
+    floor: PROTECT
+    consequence: 5
+    tactic: already_acted
+    plain: "You may have already paid or shared details. That's OK. There are steps to protect you now."
+    action: CALL_BANK_NOW
+
+  # ---------------------------------------------------------------------------
+  # Call-only rules
+  # ---------------------------------------------------------------------------
+  - id: C_CALL_IMPERSONATION
+    type: context
+    modality: [call]
+    match:
+      any:
+        - any_phrase: [lex.claims_bank, lex.claims_gov, lex.claims_telco_tech]
+        - call_answer: { q_claimed_bank: yes, q_claimed_gov: yes, q_claimed_telco: yes, q_claimed_tech: yes }
+    floor: CHECK
+    consequence: 3
+    tactic: impersonation
+    plain: "A caller said they were from a bank, the government or a phone company. Anyone can pretend to be them."
+    action: HANG_UP_CALL_BACK
+
+  - id: H_CALL_TECH_SUPPORT
+    type: heuristic
+    modality: [call]
+    match:
+      any:
+        - any_phrase: [lex.claims_telco_tech]
+        - call_answer: { q_claimed_tech: yes }
+    points: 4
+    tactic: impersonation
+    plain: "Tech companies don't call you out of the blue about a problem with your computer."
+    action: HANG_UP_CALL_BACK
+
+  - id: H_STAY_ON_LINE
+    type: heuristic
+    modality: [call]
+    match:
+      any:
+        - any_phrase: [lex.stay_on_line]
+        - call_answer: { q_stay_on_line: yes }
+    points: 5
+    consequence: 5
+    tactic: urgency
+    plain: "They wanted to stay on the phone while you went to the bank. This stops you from checking with anyone."
+    action: HANG_UP_CALL_BACK
+
+  - id: C_FAMILY_EMERGENCY
+    type: context
+    modality: [text, call]
+    match:
+      any:
+        - any_phrase: [lex.family_new_number]
+        - call_answer: { q_family_emergency: yes }
+    floor: CHECK
+    consequence: 3
+    tactic: family_emergency
+    plain: "Someone says they're family and in trouble, from a new number. Call them back on the number you already have."
+    action: HANG_UP_CALL_BACK
+
+  # ---------------------------------------------------------------------------
+  # Text heuristics (docs/02 §2.4, docs/01 §3)
+  # ---------------------------------------------------------------------------
+  # DECISION: pasted text often arrives with channel "unknown", so brand+link
+  # rules also fire for unknown/chat, not only sms.
+  - id: H_BRAND_LINK_SMS
+    type: heuristic
+    modality: [text]
+    match:
+      all:
+        - indicator: claimed_brand
+        - indicator: urls.count > 0
+        - channel: [sms, chat, unknown]
+    points: 3
+    offset_by: [F_URL_IS_OFFICIAL_DOMAIN]
+    tactic: impersonation
+    plain: "It says it's from {brand} and has a link. {brand} doesn't send login links by text."
+    action: DO_NOT_TAP
+
+  - id: H_FOREIGN_SENDER_AU
+    type: heuristic
+    modality: [text]
+    match:
+      all:
+        - indicator: claimed_brand
+        - indicator: sender_country != null
+        - indicator: sender_is_au == false
+    points: 3
+    # B's F_FOREIGN_SENDER_FOR_AU_BRAND gives the same 3 points; offsetting
+    # here stops double counting (docs/contracts/fact-checkers.md).
+    offset_by: [F_FOREIGN_SENDER_FOR_AU_BRAND]
+    tactic: impersonation
+    plain: "It came from an overseas number, but says it's from {brand}."
+    action: DO_NOT_TAP
+
+  - id: H_UNVERIFIED_SENDER
+    type: heuristic
+    modality: [text]
+    match:
+      any:
+        - indicator: sender_raw contains unverified
+        - any_phrase: [lex.unverified_sender]
+    points: 2
+    tactic: impersonation
+    plain: "Your phone marked the sender as 'Unverified'. Real organisations register their name."
+    action: DO_NOT_TAP
+
+  - id: H_PUNYCODE_DOMAIN
+    type: heuristic
+    modality: [text]
+    match: { indicator: url.is_punycode }
+    points: 3
+    tactic: lookalike
+    plain: "The link uses look-alike letters to copy a real website's name."
+    action: DO_NOT_TAP
+
+  - id: H_BRAND_IN_UNOFFICIAL
+    type: heuristic
+    modality: [text]
+    match: { indicator: url.brand_token_in_domain }
+    points: 3
+    offset_by: [F_URL_IS_OFFICIAL_DOMAIN]
+    tactic: lookalike
+    plain: "The link has a brand name in it, but it isn't that company's real website."
+    action: DO_NOT_TAP
+
+  - id: H_AU_BRAND_NO_AU_DOMAIN
+    type: heuristic
+    modality: [text]
+    match:
+      all:
+        - indicator: claimed_brand
+        - indicator: url.tld not_in com.au,gov.au,net.au,org.au,edu.au,au
+    points: 2
+    offset_by: [F_URL_IS_OFFICIAL_DOMAIN]
+    tactic: lookalike
+    plain: "It says it's from {brand}, but the link doesn't end in .com.au or .gov.au."
+    action: DO_NOT_TAP
+
+  - id: H_URL_SHORTENER
+    type: heuristic
+    modality: [text]
+    match: { indicator: url.registered_domain in_lex lex.url_shorteners }
+    points: 2
+    tactic: hidden_link
+    plain: "The link is shortened, so you can't see where it really goes."
+    action: DO_NOT_TAP
+
+  - id: H_TOLL_PARCEL_FEE
+    type: heuristic
+    modality: [text]
+    match: { any_phrase: [lex.toll_parcel] }
+    points: 3
+    tactic: impersonation
+    plain: "It says you owe a small toll or delivery fee. This is a very common scam text."
+    action: CONTACT_OFFICIAL
+
+  - id: H_FAMILY_NEW_NUMBER
+    type: heuristic
+    modality: [text]
+    match: { any_phrase: [lex.family_new_number] }
+    points: 4
+    tactic: family_emergency
+    plain: "It says it's family on a new number. Scammers use this to ask for money."
+    action: HANG_UP_CALL_BACK
+
+  - id: H_CHANGED_BANK_DETAILS
+    type: heuristic
+    modality: [text]
+    match: { any_phrase: [lex.changed_bank_details] }
+    points: 4
+    consequence: 4
+    tactic: payment_redirection
+    plain: "It says the bank details for a payment have changed. Check by phone before you pay."
+    action: CONTACT_OFFICIAL
+
+  - id: H_HIGH_RETURNS
+    type: heuristic
+    modality: [text, call]
+    match: { any_phrase: [lex.high_returns] }
+    points: 4
+    tactic: too_good_to_be_true
+    plain: "It promises big or guaranteed profits. Real investments can't promise this."
+    action: ASK_MY_PERSON
+
+  - id: H_URGENCY_DEADLINE
+    type: heuristic
+    modality: [text]
+    match:
+      any:
+        - indicator: has_deadline
+        - any_phrase: [lex.urgency]
+    points: 2
+    tactic: urgency
+    plain: "It tries to rush you with a short deadline."
+    action: ASK_MY_PERSON
+
+  - id: H_THREAT_CLOSURE
+    type: heuristic
+    modality: [text, call]
+    match: { any_phrase: [lex.threat_closure] }
+    points: 2
+    tactic: threat
+    plain: "It threatens to close your account or fine you. This is meant to scare you."
+    action: ASK_MY_PERSON
+
+  - id: H_SECRECY
+    type: heuristic
+    modality: [text, call]
+    match:
+      any:
+        - any_phrase: [lex.secrecy]
+        - call_answer: { q_secrecy: yes }
+    points: 3
+    tactic: secrecy
+    plain: "It tells you to keep this secret. Real organisations don't ask that."
+    action: ASK_MY_PERSON
+
+  - id: H_PRIZE_REFUND
+    type: heuristic
+    modality: [text, call]
+    match: { any_phrase: [lex.prize_refund] }
+    points: 3
+    tactic: too_good_to_be_true
+    plain: "It offers a prize or refund you didn't ask for."
+    action: DO_NOT_TAP
+
+  - id: H_GOV_BRAND_LINK
+    type: heuristic
+    modality: [text]
+    match:
+      all:
+        - indicator: claimed_brand in ato,mygov,services_australia,medicare
+        - indicator: urls.count > 0
+    points: 3
+    offset_by: [F_URL_IS_OFFICIAL_DOMAIN]
+    tactic: impersonation
+    plain: "{brand} doesn't send texts with links to click."
+    action: DO_NOT_TAP
+
+  - id: H_ROMANCE_MONEY
+    type: heuristic
+    modality: [text, call]
+    match:
+      all:
+        - any_phrase: [lex.romance_money]
+        - any:
+            - indicator: asks contains payment
+            - indicator: asks contains gift_card
+            - indicator: asks contains crypto
+            - any_phrase: [lex.payment_request]
+    points: 4
+    tactic: romance
+    plain: "Someone you know only online is asking for money. This is how romance scams work."
+    action: ASK_MY_PERSON
+
+  - id: H_JOB_TASK
+    type: heuristic
+    modality: [text]
+    match: { any_phrase: [lex.job_task] }
+    points: 3
+    tactic: too_good_to_be_true
+    plain: "It offers easy money for simple online tasks. These jobs ask you to pay in later."
+    action: DO_NOT_TAP
+
+  - id: H_REPLY_YES
+    type: heuristic
+    modality: [text]
+    match: { any_phrase: [lex.reply_yes] }
+    points: 2
+    tactic: engagement
+    plain: "It asks you to reply. Replying tells scammers your number is real."
+    action: DO_NOT_TAP
+
+  - id: H_APP_DOWNLOAD
+    type: heuristic
+    modality: [text]
+    match: { any_phrase: [lex.app_download] }
+    points: 4
+    consequence: 5
+    tactic: remote_access
+    plain: "It asks you to install an app from a link. Only get apps from the Google Play or App Store."
+    action: DO_NOT_TAP
+
+  # ---------------------------------------------------------------------------
+  # Context: what's at stake (docs/02 §4 consequence scale)
+  # ---------------------------------------------------------------------------
+  - id: C_ASK_CREDENTIAL
+    type: context
+    modality: [text, call]
+    match:
+      any:
+        - indicator: asks contains credential_login
+        - any_phrase: [lex.login_verify]
+    consequence: 4
+    tactic: credential
+    plain: "It asks you to log in or confirm your details."
+
+  - id: C_ASK_OTP
+    type: context
+    modality: [text, call]
+    match:
+      any:
+        - indicator: asks contains otp
+        - any_phrase: [lex.otp]
+    consequence: 4
+    tactic: credential
+    plain: "It talks about a security code. Never share these codes with anyone."
+
+  - id: C_ASK_CARD_DETAILS
+    type: context
+    modality: [text, call]
+    match: { any_phrase: [lex.card_details] }
+    consequence: 4
+    tactic: credential
+    plain: "It asks for your card details."
+
+  - id: C_ASK_PAYMENT
+    type: context
+    modality: [text, call]
+    match:
+      any:
+        - indicator: asks contains payment
+        - any_phrase: [lex.payment_request]
+    consequence: 3
+    tactic: payment
+    plain: "It asks you to pay money."
+
+  - id: C_ASK_PERSONAL_ID
+    type: context
+    modality: [text, call]
+    match:
+      any:
+        - indicator: asks contains personal_info
+        - any_phrase: [lex.personal_id]
+    consequence: 2
+    tactic: identity
+    plain: "It asks for personal details, like your date of birth or licence."

@@ -1,0 +1,6 @@
+# lex.app_download: asks you to install an app from a link (APK)
+apk
+/\.apk\b/
+/(download|install) (the|our|this) (new )?app (from|via|using|at|with) (this|the) link(?![a-z])/
+/(download|install) .{0,20}(security|verification|support) app(?![a-z])/
+install from this link
