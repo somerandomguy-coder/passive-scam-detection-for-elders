@@ -67,6 +67,7 @@ flutter:
     - assets/data/templates/
     - assets/data/rules/
     - assets/data/lexicons/
+    - assets/data/demo/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

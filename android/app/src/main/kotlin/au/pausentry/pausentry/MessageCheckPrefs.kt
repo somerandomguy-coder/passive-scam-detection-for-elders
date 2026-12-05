@@ -32,12 +32,15 @@ class MessageCheckPrefs(context: Context) {
             "com.google.android.apps.messaging" to "Google Messages",
             "com.whatsapp" to "WhatsApp",
             "com.facebook.orca" to "Messenger",
+            "com.instagram.android" to "Instagram",
             "org.telegram.messenger" to "Telegram",
             "com.viber.voip" to "Viber",
         )
         val DEFAULT_APPS = setOf(
             "com.samsung.android.messaging",
             "com.google.android.apps.messaging",
+            "com.facebook.orca",
+            "com.instagram.android",
         )
     }
 }
