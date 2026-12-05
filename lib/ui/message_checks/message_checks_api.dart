@@ -56,7 +56,7 @@ class MessageCheckStatus {
 /// What a tapped Pausentry notification asks the app to open.
 /// Only rule ids, band and the app's name: the message text is never sent.
 class OpenPayload {
-  final String open; // "alert", "paste", "shared" or "message_checks"
+  final String open; // "alert", "paste", "shared", "screen" or "message_checks"
   final List<String> ruleIds;
   final String? band;
   final String? appLabel;
@@ -100,6 +100,10 @@ class OpenPayload {
   /// The user sent us text from another app: check it straight away.
   bool get isShared =>
       open == 'shared' && (sharedText?.trim().isNotEmpty ?? false);
+
+  /// The user tapped "Check my screen" (tile or notification). The words
+  /// are NOT in the payload: the app asks for them once (ScreenCheckApi).
+  bool get isScreen => open == 'screen';
 
   static const _maxSentence = 400;
   static const _maxShared = 5000;
