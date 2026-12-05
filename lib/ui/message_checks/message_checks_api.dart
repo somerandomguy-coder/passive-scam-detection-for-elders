@@ -106,6 +106,9 @@ abstract class MessageChecksApi {
   Future<MessageCheckStatus> setPaused(bool paused);
   Future<MessageCheckStatus> setApps(List<String> apps);
 
+  /// The warning screen closed: stop showing over the lock screen.
+  Future<void> alertClosed();
+
   /// Android → app events.
   void setHandlers({
     required void Function() onStateChanged,
@@ -145,6 +148,13 @@ class MethodChannelMessageChecksApi implements MessageChecksApi {
   @override
   Future<MessageCheckStatus> setApps(List<String> apps) =>
       _status('setApps', apps);
+
+  @override
+  Future<void> alertClosed() async {
+    try {
+      await _ch.invokeMethod('alertClosed');
+    } catch (_) {}
+  }
 
   @override
   void setHandlers({

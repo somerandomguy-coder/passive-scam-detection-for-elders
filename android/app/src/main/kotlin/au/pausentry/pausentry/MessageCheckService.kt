@@ -51,7 +51,7 @@ class MessageCheckService : NotificationListenerService() {
         if (n.flags and Notification.FLAG_ONGOING_EVENT != 0) return
 
         val label = MessageCheckPrefs.KNOWN_APPS[sbn.packageName]
-            ?: if (sbn.packageName == "com.android.shell") "a test message" else "a messaging app"
+            ?: if (sbn.packageName == "com.android.shell") "Test" else "a messaging app"
         val rules = try {
             DemoRules.load(this)
         } catch (_: Exception) {

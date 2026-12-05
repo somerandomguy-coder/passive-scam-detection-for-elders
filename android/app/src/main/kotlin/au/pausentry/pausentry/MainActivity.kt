@@ -41,6 +41,10 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 }
                 "requestPostNotifications" -> requestPostNotifications(result)
+                "alertClosed" -> {
+                    leaveLockScreen()
+                    result.success(null)
+                }
                 "setEnabled" -> {
                     val on = call.arguments as Boolean
                     if (on) {
@@ -93,12 +97,17 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    override fun onStop() {
-        super.onStop()
+    /** Stop showing over the lock screen; if locked, the lock screen returns. */
+    private fun leaveLockScreen() {
         if (Build.VERSION.SDK_INT >= 27) {
             setShowWhenLocked(false)
             setTurnScreenOn(false)
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        leaveLockScreen()
         inputs?.release() // never keep the microphone in the background
     }
 

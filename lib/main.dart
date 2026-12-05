@@ -70,7 +70,7 @@ class _SkeletonHomeState extends State<_SkeletonHome> {
       final rules = DemoRuleBook.fromJson(
         await rootBundle.loadString(DemoRuleBook.asset),
       );
-      nav.push(
+      await nav.push(
         MaterialPageRoute(
           builder: (_) => SimulatedVerdictScreen(
             payload: p,
@@ -79,6 +79,9 @@ class _SkeletonHomeState extends State<_SkeletonHome> {
           ),
         ),
       );
+      // If the warning opened over the lock screen, leaving it returns to
+      // the lock screen rather than the rest of the app.
+      await _checks.api.alertClosed();
     } else if (p.isPaste) {
       _openPaste(p.appLabel);
     } else {
