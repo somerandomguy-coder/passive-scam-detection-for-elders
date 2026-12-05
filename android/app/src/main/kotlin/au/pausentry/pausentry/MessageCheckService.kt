@@ -34,6 +34,8 @@ class MessageCheckService : NotificationListenerService() {
             return
         }
         MessageCheckNotifications.refreshStatus(this)
+        // Proactive: check messages that arrived before checks started.
+        if (prefs.active) checkWaiting()
     }
 
     override fun onListenerDisconnected() {
@@ -73,13 +75,36 @@ class MessageCheckService : NotificationListenerService() {
             }
             return
         }
-        val match = rules.match(parts.joinToString("\n")) ?: return
+        val text = parts.joinToString("\n")
+        val key = sbn.key
+        val isSms = sbn.packageName in SMS_APPS || sbn.packageName == "com.android.shell"
 
-        val dedupe = (sbn.key + match.ruleIds.joinToString()).hashCode()
-        if (!recent.add(dedupe)) return
-        if (recent.size > 50) recent.remove(recent.first())
+        // The REAL engine, in the background. If it isn't available in
+        // time, fall back to the demo phrase rules so we still warn.
+        BackgroundChecker.check(this, text, isSms) { result ->
+            val alert = if (result != null) {
+                if (result.band == "NO_STRONG_SIGNS") null
+                else MessageCheckNotifications.Alert.fromEngine(result)
+            } else {
+                rules.match(text)?.let { MessageCheckNotifications.Alert.fromDemo(it) }
+            } ?: return@check
 
-        MessageCheckNotifications.postAlert(this, match, label, dedupe)
+            val dedupe = (key + alert.band + alert.why).hashCode()
+            if (!recent.add(dedupe)) return@check
+            if (recent.size > 50) recent.remove(recent.first())
+            MessageCheckNotifications.postAlert(this, alert, label, dedupe)
+        }
+    }
+
+    /** Checks messages already waiting in the notification shade (last day). */
+    private fun checkWaiting() {
+        val prefs = MessageCheckPrefs(this)
+        val now = System.currentTimeMillis()
+        // Only ones we haven't looked at yet, so reconnecting doesn't repeat warnings.
+        val since = maxOf(now - WAITING_WINDOW_MS, prefs.lastWaitingScan)
+        prefs.lastWaitingScan = now
+        val waiting = try { activeNotifications } catch (_: Exception) { null } ?: return
+        waiting.filter { it.postTime > since }.forEach { onNotificationPosted(it) }
     }
 
     /** Debug builds only: notifications posted over adb (`cmd notification
@@ -102,6 +127,14 @@ class MessageCheckService : NotificationListenerService() {
 
         /** Quiet period between "couldn't read" nudges for the same app. */
         const val NUDGE_GAP_MS = 15 * 60 * 1000L
+
+        /** How far back [checkWaiting] looks. */
+        const val WAITING_WINDOW_MS = 24 * 60 * 60 * 1000L
+
+        private val SMS_APPS = setOf(
+            "com.samsung.android.messaging",
+            "com.google.android.apps.messaging",
+        )
 
         /** The distinct pieces of message text a notification shows. */
         fun messageParts(n: Notification): List<String> {

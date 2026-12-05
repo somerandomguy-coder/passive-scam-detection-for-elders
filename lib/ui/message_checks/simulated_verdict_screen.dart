@@ -87,18 +87,27 @@ class SimulatedVerdictScreen extends StatelessWidget {
     }
     // "I already replied or paid" → PROTECT (consequence beats wording).
     if (payload.acted) band = maxBand(band, Band.protect);
+    // Checked by the real engine in the background: show its sentences.
+    // Otherwise (engine unavailable) the demo rules' sentences.
+    final engine = payload.fromEngine;
     final headline = payload.acted
-        ? rules.actedHeadline
+        ? (engine ? payload.actedHeadline : null) ?? rules.actedHeadline
+        : engine
+        ? payload.headline!
         : band.severity >= Band.stop.severity
         ? 'STOP. This looks like a scam.'
         : 'CHECK before you do anything.';
+    final reasons = engine ? payload.reasons : [for (final r in hits) r.plain];
+    final actedSteps = engine && payload.actedSteps.isNotEmpty
+        ? payload.actedSteps
+        : rules.actedSteps;
     final style = BandStyle.of(band);
     final fill = style.fill, border = style.border;
     const ink = kInk;
     const body = TextStyle(fontSize: 20, height: 1.4, color: ink);
-    final action = hits.isEmpty
-        ? 'Check it yourself using a number or app you already know.'
-        : hits.first.action;
+    final action =
+        (engine ? payload.action : (hits.isEmpty ? null : hits.first.action)) ??
+        'Check it yourself using a number or app you already know.';
 
     return Scaffold(
       appBar: AppBar(title: const Text('Message check')),
@@ -117,7 +126,9 @@ class SimulatedVerdictScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'SIMULATED CHECK · demo rules',
+                    engine
+                        ? 'PROTOTYPE · checked on this phone'
+                        : 'SIMULATED CHECK · demo rules',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
@@ -139,8 +150,11 @@ class SimulatedVerdictScreen extends StatelessWidget {
                     style: body,
                   ),
                   const SizedBox(height: 12),
-                  for (final r in hits.take(3))
-                    Text('• ${r.plain}', style: body),
+                  for (final r in reasons.take(3))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Text('• $r', style: body),
+                    ),
                   const SizedBox(height: 16),
                   const Text(
                     'What to do',
@@ -152,7 +166,7 @@ class SimulatedVerdictScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   if (payload.acted)
-                    for (final (i, step) in rules.actedSteps.indexed)
+                    for (final (i, step) in actedSteps.indexed)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 8),
                         child: Text('${i + 1}. $step', style: body),
@@ -177,10 +191,13 @@ class SimulatedVerdictScreen extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 16),
-            const Text(
-              'This is a trial feature. The result comes from simple demo '
-              'rules, not a full check. Pausentry did not save the message.',
-              style: TextStyle(fontSize: 18, height: 1.4, color: ink),
+            Text(
+              engine
+                  ? 'This is a trial feature. Pausentry checked the message on '
+                        'this phone with its rules. It did not save the message.'
+                  : 'This is a trial feature. The result comes from simple demo '
+                        'rules, not a full check. Pausentry did not save the message.',
+              style: const TextStyle(fontSize: 18, height: 1.4, color: ink),
             ),
           ],
         ),

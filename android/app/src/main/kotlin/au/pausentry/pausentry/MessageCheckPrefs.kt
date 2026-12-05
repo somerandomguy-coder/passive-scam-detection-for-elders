@@ -22,6 +22,20 @@ class MessageCheckPrefs(context: Context) {
         get() = prefs.getStringSet("apps", null)?.toSet() ?: DEFAULT_APPS
         set(v) = prefs.edit().putStringSet("apps", v.toSet()).apply()
 
+    /**
+     * A random secret, made once. Our warning notifications carry it so the
+     * app shows engine sentences only from our own notifications, never from
+     * an intent another app made up.
+     */
+    val token: String
+        get() = prefs.getString("token", null) ?: java.util.UUID.randomUUID().toString()
+            .also { prefs.edit().putString("token", it).apply() }
+
+    /** When we last checked the waiting notifications (a time, no content). */
+    var lastWaitingScan: Long
+        get() = prefs.getLong("last_waiting_scan", 0L)
+        set(v) = prefs.edit().putLong("last_waiting_scan", v).apply()
+
     /** True only when the user turned checks on and has not paused them. */
     val active: Boolean get() = enabled && !paused
 

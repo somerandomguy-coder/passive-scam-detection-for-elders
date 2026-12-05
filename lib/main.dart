@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
+import 'background_check.dart';
 import 'engine/engine.dart';
 import 'ui/call_check_screen.dart';
 import 'ui/demo_check_screen.dart';
@@ -13,6 +14,10 @@ import 'ui/paste_check_screen.dart';
 
 // M0 skeleton. Builder C replaces this with lib/ui/* screens.
 void main() => runApp(const PausentryApp());
+
+/// Started by the Android notification listener in a headless engine.
+@pragma('vm:entry-point')
+void backgroundMain() => runBackgroundChecker();
 
 final _navigator = GlobalKey<NavigatorState>();
 
@@ -82,6 +87,8 @@ class _SkeletonHomeState extends State<_SkeletonHome> {
       // If the warning opened over the lock screen, leaving it returns to
       // the lock screen rather than the rest of the app.
       await _checks.api.alertClosed();
+    } else if (p.isShared) {
+      _openPaste(null, p.sharedText);
     } else if (p.isPaste) {
       _openPaste(p.appLabel);
     } else {
@@ -89,15 +96,17 @@ class _SkeletonHomeState extends State<_SkeletonHome> {
     }
   }
 
-  void _openPaste([String? fromApp]) => _navigator.currentState?.push(
-    MaterialPageRoute(
-      builder: (_) => PasteCheckScreen(
-        engine: _demoEngine,
-        fromApp: fromApp,
-        inputs: _inputs,
-      ),
-    ),
-  );
+  void _openPaste([String? fromApp, String? text]) =>
+      _navigator.currentState?.push(
+        MaterialPageRoute(
+          builder: (_) => PasteCheckScreen(
+            engine: _demoEngine,
+            fromApp: fromApp,
+            inputs: _inputs,
+            initialText: text,
+          ),
+        ),
+      );
 
   void _openCall() => _navigator.currentState?.push(
     MaterialPageRoute(

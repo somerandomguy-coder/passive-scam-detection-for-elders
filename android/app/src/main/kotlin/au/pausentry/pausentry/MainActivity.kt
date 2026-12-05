@@ -189,14 +189,40 @@ class MainActivity : FlutterActivity() {
 
     /** What a tapped Pausentry notification asked to open. Never message text. */
     private fun payloadOf(i: Intent?): Map<String, Any?>? {
-        val open = i?.getStringExtra(MessageCheckNotifications.EXTRA_OPEN) ?: return null
-        return mapOf(
+        if (i == null) return null
+        // Text the user chose to send us: "Check with Pausentry" in the
+        // text-selection menu, or Share -> Pausentry. Held in memory only.
+        val shared = when (i.action) {
+            Intent.ACTION_PROCESS_TEXT ->
+                i.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString()
+            Intent.ACTION_SEND ->
+                if (i.type?.startsWith("text/") == true)
+                    i.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString() else null
+            else -> null
+        }
+        if (!shared.isNullOrBlank()) {
+            return mapOf("open" to MessageCheckNotifications.OPEN_SHARED,
+                "sharedText" to shared.take(MAX_SHARED))
+        }
+
+        val open = i.getStringExtra(MessageCheckNotifications.EXTRA_OPEN) ?: return null
+        val payload = mutableMapOf<String, Any?>(
             "open" to open,
             "ruleIds" to i.getStringArrayExtra(MessageCheckNotifications.EXTRA_RULE_IDS)?.toList(),
             "band" to i.getStringExtra(MessageCheckNotifications.EXTRA_BAND),
             "appLabel" to i.getStringExtra(MessageCheckNotifications.EXTRA_APP_LABEL),
             "acted" to i.getBooleanExtra(MessageCheckNotifications.EXTRA_ACTED, false),
-        ).also {
+        )
+        // Engine sentences only from our own warnings (secret token).
+        val token = i.getStringExtra(MessageCheckNotifications.EXTRA_TOKEN)
+        if (token != null && token == MessageCheckPrefs(this).token) {
+            payload["headline"] = i.getStringExtra(MessageCheckNotifications.EXTRA_HEADLINE)
+            payload["reasons"] = i.getStringArrayExtra(MessageCheckNotifications.EXTRA_REASONS)?.toList()
+            payload["action"] = i.getStringExtra(MessageCheckNotifications.EXTRA_ACTION)
+            payload["actedHeadline"] = i.getStringExtra(MessageCheckNotifications.EXTRA_ACTED_HEADLINE)
+            payload["actedSteps"] = i.getStringArrayExtra(MessageCheckNotifications.EXTRA_ACTED_STEPS)?.toList()
+        }
+        return payload.also {
             // Tapping a button doesn't auto-dismiss, so clear the warning here.
             val id = i.getIntExtra(MessageCheckNotifications.EXTRA_NOTIFICATION_ID, -1)
             if (id >= 0) MessageCheckNotifications.cancel(this, id)
@@ -206,5 +232,6 @@ class MainActivity : FlutterActivity() {
     companion object {
         const val CHANNEL = "au.pausentry/message_checks"
         private const val REQ_NOTIFY = 4201
+        private const val MAX_SHARED = 5_000
     }
 }

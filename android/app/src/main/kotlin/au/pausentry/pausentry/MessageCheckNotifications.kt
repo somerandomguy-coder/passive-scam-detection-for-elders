@@ -21,6 +21,7 @@ object MessageCheckNotifications {
     private const val ALERT_CHANNEL = "scam_warnings_v2"
     private const val OLD_ALERT_CHANNEL = "message_checks_alerts"
     private const val UNREADABLE_CHANNEL = "unreadable_messages"
+    private const val CHECK_CHANNEL = "check_messages"
     const val STATUS_ID = 1001
     private const val UNREADABLE_ID_BASE = 3000
     const val EXTRA_NOTIFICATION_ID = "pausentry_notification_id"
@@ -32,6 +33,14 @@ object MessageCheckNotifications {
     const val EXTRA_BAND = "pausentry_band"
     const val EXTRA_APP_LABEL = "pausentry_app_label"
     const val EXTRA_ACTED = "pausentry_acted"
+    const val EXTRA_TOKEN = "pausentry_token"
+    const val EXTRA_HEADLINE = "pausentry_headline"
+    const val EXTRA_REASONS = "pausentry_reasons"
+    const val EXTRA_ACTION = "pausentry_action"
+    const val EXTRA_ACTED_HEADLINE = "pausentry_acted_headline"
+    const val EXTRA_ACTED_STEPS = "pausentry_acted_steps"
+    const val EXTRA_SHARED_TEXT = "pausentry_shared_text"
+    const val OPEN_SHARED = "shared"
     const val OPEN_PASTE = "paste"
 
     /** Band colours, same as lib/ui/band_style.dart borders. Never green. */
@@ -59,6 +68,12 @@ object MessageCheckNotifications {
                 vibrationPattern = VIBRATE
                 enableLights(true)
                 lightColor = STOP_COLOR
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            })
+        nm.createNotificationChannel(
+            NotificationChannel(CHECK_CHANNEL, "Messages to check first",
+                NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "When a message might be a scam and is worth checking before you reply."
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             })
         nm.createNotificationChannel(
@@ -104,21 +119,62 @@ object MessageCheckNotifications {
      * vibrates, and says why and what to do right in the notification.
      * It NEVER contains the message text, so it's fine on the lock screen.
      */
-    fun postAlert(ctx: Context, match: DemoRules.Match, appLabel: String, requestCode: Int) {
+    /**
+     * What a warning says. From the real engine ([fromEngine]) or, if that
+     * isn't available, the demo phrase rules ([fromDemo]). Only engine or
+     * data-file sentences; never the message text.
+     */
+    data class Alert(
+        val band: String,
+        val why: String,
+        val todo: String,
+        val ruleIds: List<String> = emptyList(),
+        val headline: String? = null,
+        val reasons: List<String> = emptyList(),
+        val actedHeadline: String? = null,
+        val actedSteps: List<String> = emptyList(),
+    ) {
+        companion object {
+            fun fromEngine(r: BackgroundChecker.Result) = Alert(
+                band = r.band,
+                why = r.reasons.firstOrNull() ?: "",
+                todo = r.action ?: "",
+                headline = r.headline,
+                reasons = r.reasons,
+                actedHeadline = r.actedHeadline,
+                actedSteps = r.actedSteps,
+            )
+
+            fun fromDemo(m: DemoRules.Match) =
+                Alert(band = m.band, why = m.plain, todo = m.action, ruleIds = m.ruleIds)
+        }
+    }
+
+    fun postAlert(ctx: Context, alert: Alert, appLabel: String, requestCode: Int) {
         ensureChannels(ctx)
-        val stop = match.band == "STOP" || match.band == "PROTECT"
+        val stop = alert.band == "STOP" || alert.band == "PROTECT"
         val title = if (stop) "STOP. This $appLabel message looks like a scam"
             else "CHECK this $appLabel message before you reply"
-        val why = match.plain.ifEmpty { "It has signs that scammers use." }
-        val todo = match.action.ifEmpty { "Don't reply, tap links or pay yet. Check it yourself first." }
+        val why = alert.why.ifEmpty { "It has signs that scammers use." }
+        val todo = alert.todo.ifEmpty { "Don't reply, tap links or pay yet. Check it yourself first." }
         val id = 20_000 + (requestCode and 0xffff)
 
         fun open(code: Int, acted: Boolean, destination: String = OPEN_ALERT): PendingIntent {
             val intent = Intent(ctx, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
                 putExtra(EXTRA_OPEN, destination)
-                putExtra(EXTRA_RULE_IDS, match.ruleIds.toTypedArray())
-                putExtra(EXTRA_BAND, match.band)
+                putExtra(EXTRA_RULE_IDS, alert.ruleIds.toTypedArray())
+                putExtra(EXTRA_BAND, alert.band)
+                if (alert.headline != null) {
+                    // Engine sentences, shown by the app only if the token
+                    // matches (so another app can't make us display text).
+                    putExtra(EXTRA_TOKEN, MessageCheckPrefs(ctx).token)
+                    putExtra(EXTRA_HEADLINE, alert.headline)
+                    putExtra(EXTRA_REASONS, alert.reasons.toTypedArray())
+                    putExtra(EXTRA_ACTION, alert.todo)
+                    putExtra(EXTRA_ACTED_HEADLINE, alert.actedHeadline)
+                    putExtra(EXTRA_ACTED_STEPS, alert.actedSteps.toTypedArray())
+                }
                 putExtra(EXTRA_APP_LABEL, appLabel)
                 putExtra(EXTRA_ACTED, acted)
                 putExtra(EXTRA_NOTIFICATION_ID, id)
@@ -127,7 +183,9 @@ object MessageCheckNotifications {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         }
 
-        val n = Notification.Builder(ctx, ALERT_CHANNEL)
+        // CHECK is a quieter notification (no pop-up): many ordinary
+        // messages mention money. STOP pops up and can go full screen.
+        val n = Notification.Builder(ctx, if (stop) ALERT_CHANNEL else CHECK_CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_pausentry)
             .setColor(if (stop) STOP_COLOR else CHECK_COLOR)
             .setContentTitle(title)

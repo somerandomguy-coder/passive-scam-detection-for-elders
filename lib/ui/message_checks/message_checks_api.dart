@@ -56,7 +56,7 @@ class MessageCheckStatus {
 /// What a tapped Pausentry notification asks the app to open.
 /// Only rule ids, band and the app's name: the message text is never sent.
 class OpenPayload {
-  final String open; // "alert", "paste" or "message_checks"
+  final String open; // "alert", "paste", "shared" or "message_checks"
   final List<String> ruleIds;
   final String? band;
   final String? appLabel;
@@ -64,18 +64,55 @@ class OpenPayload {
   /// The user tapped "I already replied or paid" on the warning.
   final bool acted;
 
+  /// The real engine's sentences for this warning (Android only passes
+  /// these from Pausentry's own notifications). Null for demo-rule alerts.
+  final String? headline;
+  final List<String> reasons;
+  final String? action;
+  final String? actedHeadline;
+  final List<String> actedSteps;
+
+  /// Text the user shared or selected in another app ("shared" only).
+  final String? sharedText;
+
   const OpenPayload({
     required this.open,
     this.ruleIds = const [],
     this.band,
     this.appLabel,
     this.acted = false,
+    this.headline,
+    this.reasons = const [],
+    this.action,
+    this.actedHeadline,
+    this.actedSteps = const [],
+    this.sharedText,
   });
 
-  bool get isAlert => open == 'alert' && ruleIds.isNotEmpty;
+  /// Checked by the real engine in the background.
+  bool get fromEngine => headline != null;
+
+  bool get isAlert => open == 'alert' && (ruleIds.isNotEmpty || fromEngine);
 
   /// From a "couldn't read this message" reminder: open the paste check.
   bool get isPaste => open == 'paste';
+
+  /// The user sent us text from another app: check it straight away.
+  bool get isShared =>
+      open == 'shared' && (sharedText?.trim().isNotEmpty ?? false);
+
+  static const _maxSentence = 400;
+  static const _maxShared = 5000;
+
+  static String? _str(Object? v, int max) => v is String && v.trim().isNotEmpty
+      ? (v.length > max ? v.substring(0, max) : v)
+      : null;
+
+  static List<String> _list(Object? v) => [
+    if (v is List)
+      for (final x in v.take(5))
+        ?_str(x, _maxSentence),
+  ];
 
   /// Reads only the known keys; anything else (e.g. a stray "text") is ignored.
   static OpenPayload? fromMap(Object? raw) {
@@ -93,6 +130,14 @@ class OpenPayload {
       band: raw['band'] is String ? raw['band'] as String : null,
       appLabel: raw['appLabel'] is String ? raw['appLabel'] as String : null,
       acted: raw['acted'] == true,
+      headline: open == 'alert' ? _str(raw['headline'], _maxSentence) : null,
+      reasons: open == 'alert' ? _list(raw['reasons']) : const [],
+      action: open == 'alert' ? _str(raw['action'], _maxSentence) : null,
+      actedHeadline: open == 'alert'
+          ? _str(raw['actedHeadline'], _maxSentence)
+          : null,
+      actedSteps: open == 'alert' ? _list(raw['actedSteps']) : const [],
+      sharedText: open == 'shared' ? _str(raw['sharedText'], _maxShared) : null,
     );
   }
 }

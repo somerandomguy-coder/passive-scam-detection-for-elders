@@ -34,7 +34,25 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Share -> Pausentry, from any app that shares text. -->
+            <intent-filter android:label="Check with Pausentry">
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="text/plain"/>
+            </intent-filter>
         </activity>
+        <!-- Select text in any app -> "Check with Pausentry" in the menu. -->
+        <activity-alias
+            android:name=".CheckSelectedText"
+            android:targetActivity=".MainActivity"
+            android:label="Check with Pausentry"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="text/plain"/>
+            </intent-filter>
+        </activity-alias>
         <!-- Message checks (proof of concept). Reads the text of notifications
              from messaging apps the user chose, on the device only. Needs the
              user to grant Notification access in Settings. Not an

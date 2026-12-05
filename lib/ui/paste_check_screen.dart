@@ -20,11 +20,15 @@ class PasteCheckScreen extends StatefulWidget {
 
   /// Screenshot reading. Null hides the button (desktop, tests).
   final InputsApi? inputs;
+
+  /// Text shared or selected in another app: filled in and checked at once.
+  final String? initialText;
   const PasteCheckScreen({
     super.key,
     required this.engine,
     this.fromApp,
     this.inputs,
+    this.initialText,
   });
 
   @override
@@ -39,6 +43,12 @@ class _PasteCheckScreenState extends State<PasteCheckScreen> {
   @override
   void initState() {
     super.initState();
+    final t = widget.initialText?.trim();
+    if (t != null && t.isNotEmpty) {
+      _text.text = t;
+      // No extra tap: the user already chose "Check with Pausentry".
+      WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+    }
     _text.addListener(() {
       if (_verdict != null) setState(() => _verdict = null);
     });
