@@ -15,14 +15,15 @@ and tells them, in plain English, how likely it is to be a scam and the one thin
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/home.png" width="200" alt="Home screen: message checks are on, with Check a message and Check a phone call">
+  <img src="docs/screenshots/home.png" width="190" alt="Home screen: message checks are on, with Check a message and Check a phone call">
   &nbsp;
-  <img src="docs/screenshots/message-stop.png" width="200" alt="A bank message shared into Pausentry: STOP, with three reasons and one next step">
+  <img src="docs/screenshots/alert-notification.png" width="190" alt="A new scam text triggers a STOP warning notification with See why, I already replied or paid, and Paste for a full check">
   &nbsp;
-  <img src="docs/screenshots/alert-fullscreen.png" width="200" alt="A full-screen STOP warning over the lock screen for a new message">
+  <img src="docs/screenshots/alert-fullscreen.png" width="190" alt="A full-screen STOP warning over the lock screen for a new message">
   &nbsp;
-  <img src="docs/screenshots/call-check.png" width="200" alt="Check a phone call: the Pause Script, then describe the call by voice">
+  <img src="docs/screenshots/protect.png" width="190" alt="After tapping I already replied or paid: numbered steps to protect yourself">
 </p>
+<p align="center"><sub>Home · a warning for a new message · the full-screen STOP when the phone is locked · steps after "I already replied or paid".<br>Real screenshots from a Samsung Galaxy A26, using made-up test messages.</sub></p>
 
 ---
 
@@ -44,6 +45,13 @@ Open the CommBank app yourself to check."*
 | **Check a phone call** | A *Pause Script* to end the call safely, then describe the call in your own words, by voice or typing. Pausentry never listens to calls |
 | **Warn about new messages** | Opt in, and Pausentry checks new notifications from messaging apps you choose, **on the phone**. A likely scam gets a warning, full-screen if the phone is locked |
 | **Help after the fact** | *"I already replied or paid"* switches to numbered recovery steps, without blame |
+
+<p align="center">
+  <img src="docs/screenshots/message-stop.png" width="190" alt="A bank message shared into Pausentry: STOP, with three reasons and one next step">
+  &nbsp;
+  <img src="docs/screenshots/call-check.png" width="190" alt="Check a phone call: the Pause Script, then describe the call by voice">
+</p>
+<p align="center"><sub>Checking a shared message · checking a phone call</sub></p>
 
 Every result is one of four bands. **There is no "safe" result, and nothing is ever green.**
 
