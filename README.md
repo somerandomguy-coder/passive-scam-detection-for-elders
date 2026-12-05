@@ -9,6 +9,7 @@ A Flutter app (Android first) that helps older Australians check a suspicious **
 ## Docs
 | Doc | What's in it |
 |---|---|
+| [`docs/00-getting-started.md`](docs/00-getting-started.md) | **Start here.** Setup and everyday prompts to paste into your AI assistant |
 | [`docs/01-architecture.md`](docs/01-architecture.md) | The combined architecture from our research: 4-tier pipeline, Text + Call scope, risk bands, privacy |
 | [`docs/02-engine-deep-dive.md`](docs/02-engine-deep-dive.md) | The rules, why fact checks exist, what the data looks like, scoring, and how the LLM is constrained |
 | [`docs/03-mobile-implementation.md`](docs/03-mobile-implementation.md) | Flutter plan, repo layout, contracts, **team split**, milestones, phone + Ollama setup |

@@ -1,5 +1,7 @@
 # Codex task prompts
 
+First-time setup and everyday prompts (sync, PRs, failing tests, reviews) are in [`../00-getting-started.md`](../00-getting-started.md).
+
 How to use these:
 1. Pull `main`, then create your branch (`a/...`, `b/...`, `c/...`).
 2. Open Codex in the repo root. It reads `AGENTS.md` automatically.
