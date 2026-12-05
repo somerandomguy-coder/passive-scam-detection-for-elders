@@ -41,6 +41,11 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 }
                 "requestPostNotifications" -> requestPostNotifications(result)
+                "openBubbleSettings" -> {
+                    PausentryBubble.openSettings(this)
+                    result.success(null)
+                }
+                "showPracticeBubble" -> result.success(PausentryBubble.postPractice(this))
                 "alertClosed" -> {
                     leaveLockScreen()
                     result.success(null)
@@ -129,6 +134,8 @@ class MainActivity : FlutterActivity() {
             "accessGranted" to accessGranted(),
             "notificationsAllowed" to notificationsAllowed(),
             "fullScreenAllowed" to InputTools.canFullScreen(this),
+            "bubblesSupported" to PausentryBubble.supported(),
+            "bubblesAllowed" to PausentryBubble.allowed(this),
             "enabled" to prefs.enabled,
             "paused" to prefs.paused,
             "apps" to prefs.apps.toList(),
@@ -205,23 +212,7 @@ class MainActivity : FlutterActivity() {
                 "sharedText" to shared.take(MAX_SHARED))
         }
 
-        val open = i.getStringExtra(MessageCheckNotifications.EXTRA_OPEN) ?: return null
-        val payload = mutableMapOf<String, Any?>(
-            "open" to open,
-            "ruleIds" to i.getStringArrayExtra(MessageCheckNotifications.EXTRA_RULE_IDS)?.toList(),
-            "band" to i.getStringExtra(MessageCheckNotifications.EXTRA_BAND),
-            "appLabel" to i.getStringExtra(MessageCheckNotifications.EXTRA_APP_LABEL),
-            "acted" to i.getBooleanExtra(MessageCheckNotifications.EXTRA_ACTED, false),
-        )
-        // Engine sentences only from our own warnings (secret token).
-        val token = i.getStringExtra(MessageCheckNotifications.EXTRA_TOKEN)
-        if (token != null && token == MessageCheckPrefs(this).token) {
-            payload["headline"] = i.getStringExtra(MessageCheckNotifications.EXTRA_HEADLINE)
-            payload["reasons"] = i.getStringArrayExtra(MessageCheckNotifications.EXTRA_REASONS)?.toList()
-            payload["action"] = i.getStringExtra(MessageCheckNotifications.EXTRA_ACTION)
-            payload["actedHeadline"] = i.getStringExtra(MessageCheckNotifications.EXTRA_ACTED_HEADLINE)
-            payload["actedSteps"] = i.getStringArrayExtra(MessageCheckNotifications.EXTRA_ACTED_STEPS)?.toList()
-        }
+        val payload = MessageCheckNotifications.readAlertPayload(this, i) ?: return null
         return payload.also {
             // Tapping a button doesn't auto-dismiss, so clear the warning here.
             val id = i.getIntExtra(MessageCheckNotifications.EXTRA_NOTIFICATION_ID, -1)

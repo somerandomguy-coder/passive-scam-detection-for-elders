@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The "friend in a bubble" avatar (chat head and conversation icon).
+     Adaptive, so Android can crop it to a circle like Messenger's. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/pausentry_teal"/>
+    <foreground android:drawable="@drawable/bubble_avatar_fg"/>
+</adaptive-icon>

@@ -159,25 +159,20 @@ object MessageCheckNotifications {
         val todo = alert.todo.ifEmpty { "Don't reply, tap links or pay yet. Check it yourself first." }
         val id = 20_000 + (requestCode and 0xffff)
 
+        // "A friend in a bubble" (UX experiment): if the user allows
+        // Pausentry's bubble, the warning arrives as a chat head instead of
+        // a heads-up. A STOP on a LOCKED phone keeps the full-screen alert
+        // (a bubble can't show over the lock screen). Demo-rule alerts (no
+        // engine sentences) keep the old path. See docs/ux-experiments/bubble.md.
+        if (alert.headline != null && PausentryBubble.shouldBubble(ctx, stop)) {
+            if (PausentryBubble.post(ctx, alert, appLabel)) return
+        }
+
         fun open(code: Int, acted: Boolean, destination: String = OPEN_ALERT): PendingIntent {
             val intent = Intent(ctx, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                putAlertExtras(ctx, this, alert, appLabel, acted, id)
                 putExtra(EXTRA_OPEN, destination)
-                putExtra(EXTRA_RULE_IDS, alert.ruleIds.toTypedArray())
-                putExtra(EXTRA_BAND, alert.band)
-                if (alert.headline != null) {
-                    // Engine sentences, shown by the app only if the token
-                    // matches (so another app can't make us display text).
-                    putExtra(EXTRA_TOKEN, MessageCheckPrefs(ctx).token)
-                    putExtra(EXTRA_HEADLINE, alert.headline)
-                    putExtra(EXTRA_REASONS, alert.reasons.toTypedArray())
-                    putExtra(EXTRA_ACTION, alert.todo)
-                    putExtra(EXTRA_ACTED_HEADLINE, alert.actedHeadline)
-                    putExtra(EXTRA_ACTED_STEPS, alert.actedSteps.toTypedArray())
-                }
-                putExtra(EXTRA_APP_LABEL, appLabel)
-                putExtra(EXTRA_ACTED, acted)
-                putExtra(EXTRA_NOTIFICATION_ID, id)
             }
             return PendingIntent.getActivity(ctx, code, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
@@ -218,6 +213,58 @@ object MessageCheckNotifications {
                     destination = OPEN_PASTE)).build())
             .build()
         nm(ctx).notify(id, n)
+    }
+
+    /**
+     * Puts what a warning screen needs on [intent]. Engine sentences go only
+     * with the secret token, so another app can't make us display its text.
+     */
+    fun putAlertExtras(
+        ctx: Context, intent: Intent, alert: Alert, appLabel: String,
+        acted: Boolean, notificationId: Int,
+    ) {
+        intent.putExtra(EXTRA_OPEN, OPEN_ALERT)
+        intent.putExtra(EXTRA_RULE_IDS, alert.ruleIds.toTypedArray())
+        intent.putExtra(EXTRA_BAND, alert.band)
+        if (alert.headline != null) {
+            intent.putExtra(EXTRA_TOKEN, MessageCheckPrefs(ctx).token)
+            intent.putExtra(EXTRA_HEADLINE, alert.headline)
+            intent.putExtra(EXTRA_REASONS, alert.reasons.toTypedArray())
+            intent.putExtra(EXTRA_ACTION, alert.todo)
+            intent.putExtra(EXTRA_ACTED_HEADLINE, alert.actedHeadline)
+            intent.putExtra(EXTRA_ACTED_STEPS, alert.actedSteps.toTypedArray())
+        }
+        intent.putExtra(EXTRA_APP_LABEL, appLabel)
+        intent.putExtra(EXTRA_ACTED, acted)
+        intent.putExtra(EXTRA_NOTIFICATION_ID, notificationId)
+    }
+
+    /**
+     * Reads a warning back from an intent, for the Dart side. Never message
+     * text: engine sentences only, and only if the token matches.
+     */
+    fun readAlertPayload(ctx: Context, i: Intent): MutableMap<String, Any?>? {
+        val open = i.getStringExtra(EXTRA_OPEN) ?: return null
+        val payload = mutableMapOf<String, Any?>(
+            "open" to open,
+            "ruleIds" to i.getStringArrayExtra(EXTRA_RULE_IDS)?.toList(),
+            "band" to i.getStringExtra(EXTRA_BAND),
+            "appLabel" to i.getStringExtra(EXTRA_APP_LABEL),
+            "acted" to i.getBooleanExtra(EXTRA_ACTED, false),
+        )
+        if (hasValidToken(ctx, i)) {
+            payload["headline"] = i.getStringExtra(EXTRA_HEADLINE)
+            payload["reasons"] = i.getStringArrayExtra(EXTRA_REASONS)?.toList()
+            payload["action"] = i.getStringExtra(EXTRA_ACTION)
+            payload["actedHeadline"] = i.getStringExtra(EXTRA_ACTED_HEADLINE)
+            payload["actedSteps"] = i.getStringArrayExtra(EXTRA_ACTED_STEPS)?.toList()
+        }
+        return payload
+    }
+
+    fun hasValidToken(ctx: Context, i: Intent): Boolean {
+        val token = i.getStringExtra(EXTRA_TOKEN)
+        return token != null && token == MessageCheckPrefs(ctx).token
     }
 
     /**

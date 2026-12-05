@@ -53,6 +53,21 @@
                 <data android:mimeType="text/plain"/>
             </intent-filter>
         </activity-alias>
+        <!-- UX experiment "A friend in a bubble": the small chat panel a
+             Pausentry bubble opens (Android 11+ Bubbles API, a notification
+             shown as a chat head). Not an overlay: no SYSTEM_ALERT_WINDOW.
+             Android requires these three attributes for a bubble activity. -->
+        <activity
+            android:name=".BubbleActivity"
+            android:exported="false"
+            android:label="Pausentry"
+            android:theme="@style/NormalTheme"
+            android:resizeableActivity="true"
+            android:allowEmbedded="true"
+            android:documentLaunchMode="always"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize"/>
         <!-- Message checks (proof of concept). Reads the text of notifications
              from messaging apps the user chose, on the device only. Needs the
              user to grant Notification access in Settings. Not an
@@ -88,6 +103,10 @@
         <!-- Lets us find the phone's speech recogniser (Android 11+). -->
         <intent>
             <action android:name="android.speech.RecognitionService"/>
+        </intent>
+        <!-- Read aloud in the bubble: find the phone's text-to-speech engine. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE"/>
         </intent>
     </queries>
 </manifest>

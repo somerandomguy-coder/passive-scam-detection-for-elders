@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pausentry teal, the app's seed colour. Used behind the bubble avatar. -->
+    <color name="pausentry_teal">#FF0F4C5C</color>
+</resources>
