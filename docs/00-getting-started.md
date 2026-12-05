@@ -55,7 +55,8 @@ Help me set up this repo for development. First read AGENTS.md and
 docs/03-mobile-implementation.md §6. Then, one step at a time, and tell me before running
 anything that installs software or needs sudo:
 1. Check whether Flutter is installed (`flutter --version`) and run `flutter doctor`.
-   If Flutter is missing, tell me the official install steps for my OS. Don't
+   We pin Flutter 3.47.x (see docs/03 §6). If Flutter is missing or on another
+   version, tell me the official install steps for 3.47.9 on my OS. Don't
    pipe random scripts into the shell.
 2. Make sure the Android toolchain works: Android SDK, platform-tools (adb), accepted
    licences (`flutter doctor --android-licenses`). Skip iOS unless I'm on a Mac.

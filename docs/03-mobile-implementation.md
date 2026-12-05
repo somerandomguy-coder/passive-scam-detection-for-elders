@@ -178,6 +178,12 @@ Integration rhythm: merge to `main` at least every 3–4 hours. Every merge must
 
 ## 6. Dev setup
 
+### Flutter version (pinned)
+Use **Flutter 3.47.x stable** (tested with **3.47.9**, Dart 3.13.7). `pubspec.yaml` enforces this, so `flutter pub get` fails on any other version.
+- Why: Flutter 3.48+ deprecates `package:flutter/material.dart`, so `flutter analyze` fails on our code. Flutter 3.44 and older ship a Dart that's too old for our `sdk: ^3.13.2`.
+- Install: download `flutter_linux_3.47.9-stable.tar.xz` (or the Windows/macOS 3.47.9 build) from https://docs.flutter.dev/release/archive, check its SHA-256 against that page, and extract it. Don't run `flutter upgrade`, because that moves you off 3.47.
+- Moving to a newer Flutter is a team decision: one PR that bumps the range in `pubspec.yaml`, migrates the deprecated imports, and updates this section.
+
 ### Flutter on an Android phone over USB-C
 1. On the phone: Settings → About → tap **Build number** 7 times → Developer options → enable **USB debugging**.
 2. Plug in, then accept the "Allow USB debugging" prompt on the phone.
