@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
 import 'engine/engine.dart';
-import 'engine/models.dart';
 import 'ui/demo_check_screen.dart';
 
 // M0 skeleton. Builder C replaces this with lib/ui/* screens.
@@ -32,17 +31,9 @@ class _SkeletonHome extends StatefulWidget {
 }
 
 class _SkeletonHomeState extends State<_SkeletonHome> {
-  final _engine = PausentryEngine();
-
   /// The real deterministic engine for the demo screen (loads bundled data).
   late final Future<PausentryEngine> _demoEngine =
       PausentryEngine.load(rootBundle.loadString);
-  Verdict? _verdict;
-
-  Future<void> _run(Modality modality) async {
-    final v = await _engine.check(CheckInput(modality: modality));
-    setState(() => _verdict = v);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -54,23 +45,6 @@ class _SkeletonHomeState extends State<_SkeletonHome> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             FilledButton(
-              onPressed: () => _run(Modality.text),
-              child: const Padding(
-                padding: EdgeInsets.all(16),
-                child: Text('Check a message', style: TextStyle(fontSize: 22)),
-              ),
-            ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: () => _run(Modality.call),
-              child: const Padding(
-                padding: EdgeInsets.all(16),
-                child:
-                    Text('Check a phone call', style: TextStyle(fontSize: 22)),
-              ),
-            ),
-            const SizedBox(height: 16),
-            OutlinedButton(
               onPressed: () => Navigator.of(context).push(MaterialPageRoute(
                   builder: (_) => DemoCheckScreen(engine: _demoEngine))),
               child: const Padding(
@@ -78,13 +52,25 @@ class _SkeletonHomeState extends State<_SkeletonHome> {
                 child: Text('Try a demo message', style: TextStyle(fontSize: 22)),
               ),
             ),
-            const SizedBox(height: 32),
-            if (_verdict != null) ...[
-              Text(_verdict!.headline,
-                  style: Theme.of(context).textTheme.headlineSmall),
-              const SizedBox(height: 8),
-              for (final r in _verdict!.reasons) Text('• $r'),
-            ],
+            const SizedBox(height: 24),
+            // Not built yet: shown disabled so the demo doesn't imply they work.
+            const OutlinedButton(
+              onPressed: null,
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: Text('Check your own message (coming soon)',
+                    textAlign: TextAlign.center, style: TextStyle(fontSize: 20)),
+              ),
+            ),
+            const SizedBox(height: 16),
+            const OutlinedButton(
+              onPressed: null,
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: Text('Check a phone call (coming soon)',
+                    textAlign: TextAlign.center, style: TextStyle(fontSize: 20)),
+              ),
+            ),
           ],
         ),
       ),
