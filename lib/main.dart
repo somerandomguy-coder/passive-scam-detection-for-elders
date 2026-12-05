@@ -9,8 +9,11 @@ import 'ui/inputs_api.dart';
 import 'ui/message_checks/message_checks_api.dart';
 import 'ui/message_checks/message_checks_controller.dart';
 import 'ui/message_checks/message_checks_screen.dart';
-import 'ui/message_checks/simulated_verdict_screen.dart';
+import 'ui/message_checks/simulated_verdict_screen.dart' show DemoRuleBook;
 import 'ui/paste_check_screen.dart';
+import 'ui/takeover/alert_content.dart';
+import 'ui/takeover/pause_screens.dart';
+import 'ui/takeover/takeover_api.dart';
 
 // M0 skeleton. Builder C replaces this with lib/ui/* screens.
 void main() => runApp(const PausentryApp());
@@ -58,6 +61,9 @@ class _SkeletonHomeState extends State<_SkeletonHome> {
   /// Screenshot OCR, on-device speech, full-screen warning access.
   final _inputs = MethodChannelInputsApi();
 
+  /// Read aloud and "Ask someone I trust" for the warning screens.
+  final _takeover = MethodChannelTakeoverApi();
+
   @override
   void initState() {
     super.initState();
@@ -75,18 +81,49 @@ class _SkeletonHomeState extends State<_SkeletonHome> {
       final rules = DemoRuleBook.fromJson(
         await rootBundle.loadString(DemoRuleBook.asset),
       );
-      await nav.push(
-        MaterialPageRoute(
-          builder: (_) => SimulatedVerdictScreen(
-            payload: p,
-            rules: rules,
-            onCheckFully: () => _openPaste(p.appLabel),
+      final content = AlertContent.from(p, rules);
+      void chose(PauseChoice _) => _checks.api.alertResolved();
+      // UX experiment "The Pause": STOP takes over the whole screen,
+      // "I already replied or paid" goes straight to PROTECT steps, CHECK
+      // opens a calmer half-sheet.
+      final Object? result;
+      if (content.acted) {
+        result = await nav.push(
+          MaterialPageRoute(
+            fullscreenDialog: true,
+            builder: (_) => ProtectTakeoverScreen(
+              content: content,
+              api: _takeover,
+              onChoice: chose,
+            ),
           ),
-        ),
-      );
+        );
+      } else if (content.takesOver) {
+        result = await nav.push(
+          MaterialPageRoute(
+            fullscreenDialog: true,
+            builder: (_) => PauseTakeoverScreen(
+              content: content,
+              api: _takeover,
+              startAsking: p.ask,
+              onChoice: chose,
+            ),
+          ),
+        );
+      } else {
+        result = await nav.push(
+          ModalBottomSheetRoute(
+            isScrollControlled: true,
+            builder: (_) =>
+                CheckSheet(content: content, api: _takeover, onChoice: chose),
+          ),
+        );
+      }
+      await _takeover.stopSpeaking();
       // If the warning opened over the lock screen, leaving it returns to
-      // the lock screen rather than the rest of the app.
-      await _checks.api.alertClosed();
+      // the lock screen. "I won't reply" also goes back to the app the user
+      // was in, if the warning interrupted them.
+      await _checks.api.alertClosed(leaveApp: result == PauseChoice.wontReply);
     } else if (p.isShared) {
       _openPaste(null, p.sharedText);
     } else if (p.isPaste) {

@@ -64,6 +64,9 @@ class OpenPayload {
   /// The user tapped "I already replied or paid" on the warning.
   final bool acted;
 
+  /// The user tapped "Ask someone I trust" on the warning notification.
+  final bool ask;
+
   /// The real engine's sentences for this warning (Android only passes
   /// these from Pausentry's own notifications). Null for demo-rule alerts.
   final String? headline;
@@ -81,6 +84,7 @@ class OpenPayload {
     this.band,
     this.appLabel,
     this.acted = false,
+    this.ask = false,
     this.headline,
     this.reasons = const [],
     this.action,
@@ -110,8 +114,7 @@ class OpenPayload {
 
   static List<String> _list(Object? v) => [
     if (v is List)
-      for (final x in v.take(5))
-        ?_str(x, _maxSentence),
+      for (final x in v.take(5)) ?_str(x, _maxSentence),
   ];
 
   /// Reads only the known keys; anything else (e.g. a stray "text") is ignored.
@@ -130,6 +133,7 @@ class OpenPayload {
       band: raw['band'] is String ? raw['band'] as String : null,
       appLabel: raw['appLabel'] is String ? raw['appLabel'] as String : null,
       acted: raw['acted'] == true,
+      ask: open == 'alert' && raw['ask'] == true,
       headline: open == 'alert' ? _str(raw['headline'], _maxSentence) : null,
       reasons: open == 'alert' ? _list(raw['reasons']) : const [],
       action: open == 'alert' ? _str(raw['action'], _maxSentence) : null,
@@ -151,8 +155,13 @@ abstract class MessageChecksApi {
   Future<MessageCheckStatus> setPaused(bool paused);
   Future<MessageCheckStatus> setApps(List<String> apps);
 
-  /// The warning screen closed: stop showing over the lock screen.
-  Future<void> alertClosed();
+  /// The user made a choice on the warning: clear its reminder.
+  Future<void> alertResolved();
+
+  /// The warning screen closed: stop showing over the lock screen. With
+  /// [leaveApp], also go back to where the user was (another app or the
+  /// lock screen) if the warning interrupted them.
+  Future<void> alertClosed({bool leaveApp = false});
 
   /// Android → app events.
   void setHandlers({
@@ -195,9 +204,16 @@ class MethodChannelMessageChecksApi implements MessageChecksApi {
       _status('setApps', apps);
 
   @override
-  Future<void> alertClosed() async {
+  Future<void> alertResolved() async {
     try {
-      await _ch.invokeMethod('alertClosed');
+      await _ch.invokeMethod('alertResolved');
+    } catch (_) {}
+  }
+
+  @override
+  Future<void> alertClosed({bool leaveApp = false}) async {
+    try {
+      await _ch.invokeMethod('alertClosed', {'leaveApp': leaveApp});
     } catch (_) {}
   }
 
