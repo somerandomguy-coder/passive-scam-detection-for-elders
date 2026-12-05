@@ -7,13 +7,21 @@ import android.content.Intent
 /** Pause / Resume / Turn off buttons on the status notification. */
 class StatusActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        MessageChecks.apply(context, intent.action ?: return)
+        val what = intent.action ?: return
+        if (what == DISMISS_WARNING) {
+            // "I won't reply" on a STOP warning: clear it. Nothing else.
+            val id = intent.getIntExtra(MessageCheckNotifications.EXTRA_NOTIFICATION_ID, -1)
+            if (id >= 0) MessageCheckNotifications.cancel(context, id)
+            return
+        }
+        MessageChecks.apply(context, what)
     }
 
     companion object {
         const val PAUSE = "au.pausentry.pausentry.PAUSE_CHECKS"
         const val RESUME = "au.pausentry.pausentry.RESUME_CHECKS"
         const val TURN_OFF = "au.pausentry.pausentry.TURN_OFF_CHECKS"
+        const val DISMISS_WARNING = "au.pausentry.pausentry.DISMISS_WARNING"
     }
 }
 

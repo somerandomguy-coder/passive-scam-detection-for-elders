@@ -17,14 +17,26 @@ class MainActivity : FlutterActivity() {
     private var pendingPermission: MethodChannel.Result? = null
     private var launchPayload: Map<String, Any?>? = null
     private var inputs: InputTools? = null
+    private var takeover: TakeoverTools? = null
+
+    /** Whether our activity is in front (set in onResume / onPause). */
+    private var resumed = false
+
+    /** The STOP warning interrupted the user (another app, home or the
+     *  lock screen), so "I won't reply" should take them back there. */
+    private var interrupted = false
+
+    /** The STOP warning now on screen, to clear its reminder on a choice. */
+    private var openAlertId = -1
 
     private val listener by lazy { ComponentName(this, MessageCheckService::class.java) }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         launchPayload = payloadOf(intent)
-        showOverLockScreenIfAlert(intent)
+        if (showOverLockScreenIfAlert(intent)) interrupted = true
         inputs = InputTools(this, flutterEngine.dartExecutor.binaryMessenger)
+        takeover = TakeoverTools(this, flutterEngine.dartExecutor.binaryMessenger)
         val ch = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
         channel = ch
         MessageChecks.onChanged = { runOnUiThread { ch.invokeMethod("stateChanged", null) } }
@@ -41,8 +53,19 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 }
                 "requestPostNotifications" -> requestPostNotifications(result)
+                "alertResolved" -> {
+                    // The user chose one of the three options: clear the
+                    // reminder. (Leaving without a choice keeps it.)
+                    if (openAlertId >= 0) MessageCheckNotifications.cancel(this, openAlertId)
+                    openAlertId = -1
+                    result.success(null)
+                }
                 "alertClosed" -> {
+                    val leaveApp = call.argument<Boolean>("leaveApp") == true
                     leaveLockScreen()
+                    // "I won't reply": back to where the user was.
+                    if (leaveApp && interrupted) moveTaskToBack(true)
+                    interrupted = false
                     result.success(null)
                 }
                 "setEnabled" -> {
@@ -78,7 +101,7 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        showOverLockScreenIfAlert(intent)
+        if (showOverLockScreenIfAlert(intent) && !resumed) interrupted = true
         payloadOf(intent)?.let { channel?.invokeMethod("openPayload", it) }
     }
 
@@ -88,13 +111,14 @@ class MainActivity : FlutterActivity() {
      * case, and undone when we leave (see onStop), so Pausentry is never
      * left usable over the lock screen.
      */
-    private fun showOverLockScreenIfAlert(i: Intent?) {
+    private fun showOverLockScreenIfAlert(i: Intent?): Boolean {
         if (i?.getStringExtra(MessageCheckNotifications.EXTRA_OPEN) !=
-            MessageCheckNotifications.OPEN_ALERT) return
+            MessageCheckNotifications.OPEN_ALERT) return false
         if (Build.VERSION.SDK_INT >= 27) {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
         }
+        return true
     }
 
     /** Stop showing over the lock screen; if locked, the lock screen returns. */
@@ -109,6 +133,17 @@ class MainActivity : FlutterActivity() {
         super.onStop()
         leaveLockScreen()
         inputs?.release() // never keep the microphone in the background
+        takeover?.stop() // stop reading aloud when the user leaves
+    }
+
+    override fun onPause() {
+        super.onPause()
+        resumed = false
+    }
+
+    override fun onDestroy() {
+        takeover?.release()
+        super.onDestroy()
     }
 
     @Deprecated("Framework callback")
@@ -119,6 +154,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onResume() {
         super.onResume()
+        resumed = true
         // The user may have changed Notification access in Settings.
         channel?.invokeMethod("stateChanged", null)
     }
@@ -222,10 +258,24 @@ class MainActivity : FlutterActivity() {
             payload["actedHeadline"] = i.getStringExtra(MessageCheckNotifications.EXTRA_ACTED_HEADLINE)
             payload["actedSteps"] = i.getStringArrayExtra(MessageCheckNotifications.EXTRA_ACTED_STEPS)?.toList()
         }
+        payload["ask"] = i.getBooleanExtra(MessageCheckNotifications.EXTRA_ASK, false)
         return payload.also {
-            // Tapping a button doesn't auto-dismiss, so clear the warning here.
             val id = i.getIntExtra(MessageCheckNotifications.EXTRA_NOTIFICATION_ID, -1)
-            if (id >= 0) MessageCheckNotifications.cancel(this, id)
+            if (id < 0) return@also
+            val band = i.getStringExtra(MessageCheckNotifications.EXTRA_BAND)
+            val stop = band == "STOP" || band == "PROTECT"
+            val chose = payload["acted"] == true || payload["ask"] == true
+            if (open == MessageCheckNotifications.OPEN_ALERT && stop && !chose) {
+                // "The Pause": the warning is on screen. Stop the loud alert
+                // but keep a quiet reminder until the user picks a choice.
+                MessageCheckNotifications.postReminder(this, id, i)
+                openAlertId = id
+            } else {
+                // A choice was made on the notification (or it's a CHECK):
+                // clear the warning.
+                MessageCheckNotifications.cancel(this, id)
+                openAlertId = -1
+            }
         }
     }
 
