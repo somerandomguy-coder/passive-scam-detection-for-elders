@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'engine/engine.dart';
 import 'engine/models.dart';
+import 'ui/demo_check_screen.dart';
 
 // M0 skeleton. Builder C replaces this with lib/ui/* screens.
 void main() => runApp(const PausentryApp());
@@ -61,6 +62,15 @@ class _SkeletonHomeState extends State<_SkeletonHome> {
                 padding: EdgeInsets.all(16),
                 child:
                     Text('Check a phone call', style: TextStyle(fontSize: 22)),
+              ),
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton(
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => const DemoCheckScreen())),
+              child: const Padding(
+                padding: EdgeInsets.all(16),
+                child: Text('Try a demo message', style: TextStyle(fontSize: 22)),
               ),
             ),
             const SizedBox(height: 32),
