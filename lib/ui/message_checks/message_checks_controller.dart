@@ -52,6 +52,24 @@ class MessageChecksController extends ChangeNotifier {
 
   Future<void> openAndroidSettings() => api.openAccessSettings();
 
+  /// One tap to Android's bubble setting. The status refreshes when the
+  /// user comes back (MainActivity.onResume sends stateChanged).
+  Future<void> openBubbleSettings() async {
+    try {
+      await api.openBubbleSettings();
+    } catch (_) {}
+  }
+
+  /// "Show me": a practice bubble, so the user sees what a warning looks
+  /// like before a real one arrives.
+  Future<bool> showPracticeBubble() async {
+    try {
+      return await api.showPracticeBubble();
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> setAppChosen(String appId, bool chosen) => _busy(() async {
     final apps = {...status.apps};
     chosen ? apps.add(appId) : apps.remove(appId);

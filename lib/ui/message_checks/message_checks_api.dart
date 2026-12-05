@@ -17,6 +17,12 @@ class MessageCheckStatus {
 
   /// Android lets STOP warnings open full screen (Android 14+ asks the user).
   final bool fullScreenAllowed;
+
+  /// This Android has bubbles (Android 11+).
+  final bool bubblesSupported;
+
+  /// Android will show Pausentry's warnings as a bubble (the user allowed it).
+  final bool bubblesAllowed;
   final bool enabled;
   final bool paused;
   final List<String> apps;
@@ -26,6 +32,8 @@ class MessageCheckStatus {
     this.accessGranted = false,
     this.notificationsAllowed = false,
     this.fullScreenAllowed = false,
+    this.bubblesSupported = false,
+    this.bubblesAllowed = false,
     this.enabled = false,
     this.paused = false,
     this.apps = const [],
@@ -43,6 +51,8 @@ class MessageCheckStatus {
         accessGranted: m['accessGranted'] == true,
         notificationsAllowed: m['notificationsAllowed'] == true,
         fullScreenAllowed: m['fullScreenAllowed'] == true,
+        bubblesSupported: m['bubblesSupported'] == true,
+        bubblesAllowed: m['bubblesAllowed'] == true,
         enabled: m['enabled'] == true,
         paused: m['paused'] == true,
         apps: [for (final a in (m['apps'] as List?) ?? const []) '$a'],
@@ -154,6 +164,13 @@ abstract class MessageChecksApi {
   /// The warning screen closed: stop showing over the lock screen.
   Future<void> alertClosed();
 
+  /// Opens Android's bubble setting for Pausentry (Samsung: "Floating
+  /// notifications").
+  Future<void> openBubbleSettings();
+
+  /// Shows a practice bubble (no verdict). True if it was posted.
+  Future<bool> showPracticeBubble();
+
   /// Android → app events.
   void setHandlers({
     required void Function() onStateChanged,
@@ -193,6 +210,13 @@ class MethodChannelMessageChecksApi implements MessageChecksApi {
   @override
   Future<MessageCheckStatus> setApps(List<String> apps) =>
       _status('setApps', apps);
+
+  @override
+  Future<void> openBubbleSettings() => _ch.invokeMethod('openBubbleSettings');
+
+  @override
+  Future<bool> showPracticeBubble() async =>
+      await _ch.invokeMethod<bool>('showPracticeBubble') ?? false;
 
   @override
   Future<void> alertClosed() async {

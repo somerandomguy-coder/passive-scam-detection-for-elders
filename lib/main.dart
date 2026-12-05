@@ -3,6 +3,8 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import 'background_check.dart';
 import 'engine/engine.dart';
+import 'ui/bubble/bubble_api.dart';
+import 'ui/bubble/bubble_chat_screen.dart';
 import 'ui/call_check_screen.dart';
 import 'ui/demo_check_screen.dart';
 import 'ui/inputs_api.dart';
@@ -18,6 +20,19 @@ void main() => runApp(const PausentryApp());
 /// Started by the Android notification listener in a headless engine.
 @pragma('vm:entry-point')
 void backgroundMain() => runBackgroundChecker();
+
+/// Started by BubbleActivity.kt: the small chat panel inside Pausentry's
+/// bubble (UX experiment "A friend in a bubble").
+@pragma('vm:entry-point')
+void bubbleMain() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(
+    BubbleApp(
+      api: MethodChannelBubbleApi(),
+      templates: BubbleApp.loadTemplates(),
+    ),
+  );
+}
 
 final _navigator = GlobalKey<NavigatorState>();
 

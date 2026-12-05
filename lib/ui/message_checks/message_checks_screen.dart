@@ -63,6 +63,10 @@ class MessageChecksScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
                 ],
+                if (s.enabled && s.bubblesSupported) ...[
+                  _BubbleSection(controller: controller),
+                  const SizedBox(height: 24),
+                ],
                 const Text('What it can see', style: _h2),
                 const SizedBox(height: 8),
                 const Text(
@@ -242,6 +246,67 @@ class MessageChecksStatusCard extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// UX experiment "A friend in a bubble": warnings arrive as a small round
+/// Pausentry bubble (Android's own Bubbles feature, like Messenger chat
+/// heads). One tap to allow it; one tap to see a practice bubble.
+class _BubbleSection extends StatelessWidget {
+  final MessageChecksController controller;
+  const _BubbleSection({required this.controller});
+
+  Future<void> _practice(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final shown = await controller.showPracticeBubble();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          shown
+              ? 'Look for the round Pausentry bubble at the edge of your screen.'
+              : 'Pausentry could not show a bubble on this phone.',
+          style: const TextStyle(fontSize: 20),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final allowed = controller.status.bubblesAllowed;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          allowed ? 'Warnings come in a bubble' : 'Get warnings in a bubble',
+          style: _h2,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          allowed
+              ? 'When a message looks like a scam, a small round Pausentry '
+                    'bubble appears. Tap it to see why and what to do.'
+              : 'Pausentry can tap you on the shoulder with a small round '
+                    'bubble, like a chat app does. To allow it, turn on '
+                    '"Bubbles" for Pausentry and choose "All conversations". '
+                    'On Samsung phones this is called "Floating notifications".',
+          style: _body,
+        ),
+        const SizedBox(height: 12),
+        if (!allowed) ...[
+          _BigButton(
+            label: 'Allow bubbles',
+            onPressed: controller.openBubbleSettings,
+          ),
+          const SizedBox(height: 12),
+        ],
+        _BigButton(
+          label: 'Show me a practice bubble',
+          outlined: true,
+          onPressed: () => _practice(context),
+        ),
+      ],
     );
   }
 }
