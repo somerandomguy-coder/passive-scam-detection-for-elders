@@ -20,6 +20,9 @@ version: 1.0.0+1
 
 environment:
   sdk: ^3.13.2
+  # Pinned to the 3.47 stable line: 3.48+ deprecates package:flutter/material.dart,
+  # which makes `flutter analyze` fail. See docs/03 §6 before changing this.
+  flutter: ">=3.47.0 <3.48.0"
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
