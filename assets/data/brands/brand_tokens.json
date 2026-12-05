@@ -1,0 +1,26 @@
+{
+  "note": "Tokens used to spot an AU brand name hidden inside an unofficial domain (lookalike detection). Lowercase, no spaces. Keep tokens >= 3 chars and specific enough to avoid false hits.",
+  "tokens": {
+    "commbank": ["commbank", "netbank", "commonwealthbank"],
+    "nab": ["nab", "nationalaustraliabank"],
+    "westpac": ["westpac"],
+    "anz": ["anz"],
+    "ato": ["ato", "taxoffice", "australiantaxationoffice"],
+    "mygov": ["mygov"],
+    "services_australia": ["servicesaustralia", "centrelink"],
+    "medicare": ["medicare"],
+    "auspost": ["auspost", "australiapost", "startrack"],
+    "linkt": ["linkt", "transurban"],
+    "telstra": ["telstra"],
+    "optus": ["optus"],
+    "vodafone": ["vodafone"],
+    "afp": ["afp", "federalpolice"],
+    "microsoft": ["microsoft", "windows", "outlook"],
+    "apple": ["apple", "icloud"],
+    "scamwatch": ["scamwatch"],
+    "reportcyber": ["reportcyber"],
+    "idcare": ["idcare"],
+    "lifeline": ["lifeline"]
+  },
+  "short_token_policy": "Tokens shorter than 4 chars (nab, anz, ato, afp) must match as a whole hyphen/dot-separated label part, e.g. 'nab-secure.com' matches, 'snabble.com' does not."
+}
