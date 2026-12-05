@@ -29,6 +29,7 @@ class PausentryApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Pausentry',
+      debugShowCheckedModeBanner: false,
       navigatorKey: _navigator,
       theme: ThemeData(
         colorSchemeSeed: const Color(0xFF0F4C5C),

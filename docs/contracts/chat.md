@@ -18,4 +18,4 @@ chat.reply(ChatContext(verdict: verdict, history: turns, userMessage: text))
 - Nothing streams until the guard passes, so show a typing indicator while waiting. On this team's CPU-only laptop a 2B model takes **~20 s** per answer. The verdict card is already on screen, so this is OK, but keep the indicator calm ("Thinking about your question…").
 - Chips: `templates.chips` (label + id). Tapping one sends `chip.label` as the user message; the template model maps it back by keywords.
 - On the phone over USB: `adb reverse tcp:11434 tcp:11434`, then the default `http://127.0.0.1:11434/` works.
-- Model choice and timings: `docs/04-model-choice.md` (Task B5).
+- Model choice and timings: [`docs/04-roadmap.md`](../04-roadmap.md) Phase 4 (benchmark: `tool/bench_chat.dart`).

@@ -1,36 +1,174 @@
-# Pausentry: a calm second opinion before money moves
+<div align="center">
 
-A Flutter app (Android first) that helps older Australians check a suspicious **text message** or **phone call**. In plain English, it says how likely a scam is, what's at stake, and the one thing to do next. Then it lets them ask questions in a simple chat.
+# Pausentry
 
-- **Cheap, deterministic engine decides** (rules + official-channel directory + phishing lists), on the device, in milliseconds.
-- **A small local LLM only explains and chats.** It can never change the verdict or invent a phone number.
-- **No "safe" verdict, ever.** No call recording. No surveillance. Family are involved only when the user taps "Ask my person".
+**A calm second opinion before money moves.**
 
-## Docs
-| Doc | What's in it |
+An Android app that helps older Australians check a suspicious text message or phone call,
+and tells them, in plain English, how likely it is to be a scam and the one thing to do next.
+
+![Flutter 3.47](https://img.shields.io/badge/Flutter-3.47-02569B?logo=flutter&logoColor=white)
+![Android](https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white)
+![Status: prototype](https://img.shields.io/badge/status-prototype-orange)
+![Runs on the phone](https://img.shields.io/badge/detection-on--device-0F4C5C)
+
+</div>
+
+<p align="center">
+  <img src="docs/screenshots/home.png" width="200" alt="Home screen: Check a message, Check a phone call">
+  &nbsp;
+  <img src="docs/screenshots/message-stop.png" width="200" alt="A pasted bank message checked: STOP, with three reasons and one next step">
+  &nbsp;
+  <img src="docs/screenshots/alert-fullscreen.png" width="200" alt="A full-screen STOP warning over the lock screen for a new message">
+  &nbsp;
+  <img src="docs/screenshots/protect.png" width="200" alt="Already replied or paid: numbered steps to protect yourself">
+</p>
+
+---
+
+## Why
+
+Scams aimed at older people work by rushing them: *your account is locked, pay now,
+don't tell anyone.* Most people already know the one thing that would stop the scam,
+which is to pause and ask someone. But at that moment there is often no one to ask.
+
+Pausentry is that someone. It gives a second opinion in seconds, explains it in short,
+kind sentences, and always ends with **one concrete action**, such as *"Don't tap the link.
+Open the CommBank app yourself to check."*
+
+## What it does
+
+| | |
 |---|---|
-| [`docs/CONTEXT-FOR-AI.md`](docs/CONTEXT-FOR-AI.md) | **Non-technical / business members:** one self-contained file to paste into any AI for full project context |
-| [`docs/00-getting-started.md`](docs/00-getting-started.md) | **Start here.** Setup and everyday prompts to paste into your AI assistant |
-| [`docs/01-architecture.md`](docs/01-architecture.md) | The combined architecture from our research: 4-tier pipeline, Text + Call scope, risk bands, privacy |
-| [`docs/02-engine-deep-dive.md`](docs/02-engine-deep-dive.md) | The rules, why fact checks exist, what the data looks like, scoring, and how the LLM is constrained |
-| [`docs/03-mobile-implementation.md`](docs/03-mobile-implementation.md) | Flutter plan, repo layout, contracts, **team split**, milestones, phone + Ollama setup |
-| [`docs/codex/`](docs/codex/) | Ready-to-paste task prompts for Codex, one per builder |
-| [`AGENTS.md`](AGENTS.md) | Rules every AI coding agent (and human) must follow |
-| [`schema/verdict.schema.json`](schema/verdict.schema.json) | The open "second-opinion verdict" format |
+| **Check a message** | Paste it, share it from any app, select text and tap *Check with Pausentry*, or pick a screenshot (read on the phone) |
+| **Check a phone call** | A *Pause Script* to end the call safely, then describe the call in your own words, by voice or typing. Pausentry never listens to calls |
+| **Warn about new messages** | Opt in, and Pausentry checks new notifications from messaging apps you choose, **on the phone**. A likely scam gets a warning, full-screen if the phone is locked |
+| **Help after the fact** | *"I already replied or paid"* switches to numbered recovery steps, without blame |
 
-## Team
-| Builder | Who (machine) | Area | Branch prefix | Prompt |
-|---|---|---|---|---|
-| A | **viet** (Windows) | Detection engine: rules, redaction, scoring, call question tree, eval | `a/` | [`docs/codex/builder-a-engine.md`](docs/codex/builder-a-engine.md) |
-| B | **nam** (Linux) | Facts + chat: directory, lookalikes, feeds, RDAP, templates, local LLM + guard | `b/` | [`docs/codex/builder-b-facts-chat.md`](docs/codex/builder-b-facts-chat.md) |
-| C | **karlie** (macOS) | App & elder UX: screens, share sheet, call flow, voice, verdict card, chat UI | `c/` | [`docs/codex/builder-c-app.md`](docs/codex/builder-c-app.md) |
+Every result is one of four bands. **There is no "safe" result, and nothing is ever green.**
 
-**Just cloned?** Follow [`docs/00-getting-started.md`](docs/00-getting-started.md). It has a 30-minute checklist for each of you.
+| Band | Meaning |
+|---|---|
+| ⬜ **No strong signs** | Nothing obvious, but still check before paying anyone |
+| 🟨 **Check** | Something is being asked for (money, a code, a login). Check first, using a number you find yourself |
+| 🟧 **Stop** | This looks like a scam. Don't reply, don't tap, don't pay |
+| 🟥 **Protect** | You already acted. Here is what to do now, in order |
 
-## Quick start
-```bash
-flutter pub get
-flutter test
-flutter run            # Android phone on USB-C with USB debugging on
+## How it works
+
+> **Cheap, deterministic code decides. The small language model only talks.**
+
+```mermaid
+flowchart LR
+    A["Message or call description"] --> T1
+    subgraph Phone["Runs on the phone"]
+        T1["<b>T1 Sieve</b><br/>normalise · remove personal details<br/>extract links, numbers, asks<br/>36 YAML rules + 29 word lists"]
+        T2["<b>T2 Facts</b><br/>official-channel directory<br/>lookalike domains · phishing lists<br/>phone number checks"]
+        S["<b>Decide</b><br/>likelihood × consequence<br/>+ floors that nothing lowers"]
+        V["<b>Verdict card</b><br/>band · 3 reasons · 1 action<br/>(templates, instant)"]
+        T1 --> T2 --> S --> V
+    end
+    V -. "explain, never decide" .-> L["<b>T3 Chat</b><br/>small LLM behind an output guard<br/>(in progress)"]
 ```
-Phone + local LLM setup: see [docs/03 §6](docs/03-mobile-implementation.md#6-dev-setup).
+
+- **Rules come in three kinds.** *Invariant* rules catch things no real organisation does
+  (asking for a "safe account", a one-time code, remote access, gift cards); they set a floor.
+  *Heuristics* add points and can only be cancelled by verified facts. *Context* rules raise
+  the stakes.
+- **Consequence beats wording.** A polite message that asks for money or a code is at least *Check*.
+- **The language model can't change anything that matters.** Band, reasons and actions are
+  fixed before it runs. Every answer is checked by a guard that rejects "safe", any phone
+  number not in the official directory, blame, and anything that contradicts the verdict.
+  A rejected or slow answer is replaced by a template, and the app works fully with the model off.
+
+Full design: [architecture](docs/01-architecture.md) · [engine deep dive](docs/02-engine-deep-dive.md).
+
+## Privacy and safety
+
+- **Checks run on the phone.** Detection needs no network connection.
+- **Nothing is kept.** Message text, call descriptions and the words read from a screenshot
+  stay in memory only, and are never written to disk, logs or analytics.
+- **Phone numbers and links shown to you come only from the built-in official directory,**
+  never from the message and never from the language model.
+- **No call recording, no screen overlays, no accessibility service,** and no human reads your messages.
+- **Caller ID never lowers risk**, because it can be faked.
+- The design is aligned with ISO 31000 risk language and the NIST AI RMF. It is **not certified**.
+
+These rules are enforced in code and tests; see [`AGENTS.md`](AGENTS.md).
+
+## Status
+
+Pausentry is a **working prototype**, tested on a Samsung Galaxy A26.
+
+| Works today | In progress | Planned |
+|---|---|---|
+| On-device engine: rules, facts, scoring | Chat (built and tested, not yet on screen) | Eval set and false-low-risk metric |
+| Paste, share, select-text, screenshot OCR | Choosing an interaction model ([4 experiments](docs/ux-experiments/README.md)) | Verified official numbers and "Call {org}" buttons |
+| Call check with Pause Script and voice | | Adaptive call questions |
+| New-message warnings, full-screen STOP | | On-device language model |
+| Recovery steps when you've already acted | | Share Card, Scamwatch report |
+
+The full gap analysis and the phased plan to reach the architecture are in the
+**[roadmap](docs/04-roadmap.md)**.
+
+## Getting started
+
+You need **Flutter 3.47.x** (pinned) and the Android SDK.
+
+```bash
+git clone https://github.com/somerandomguy-coder/passive-scam-detection-for-elders.git
+cd passive-scam-detection-for-elders
+flutter pub get
+flutter analyze && flutter test     # no phone needed
+flutter run                         # Android phone with USB debugging on
+```
+
+**Try it without a real scam.** Debug builds accept test messages over USB:
+
+```bash
+tool/send_test_message.sh stop      # a fake bank scam → STOP warning
+tool/send_test_message.sh normal    # an ordinary message → no warning
+```
+
+Everything else, including the local LLM and the UX experiment builds, is in the
+[development guide](docs/00-development.md).
+
+## Project layout
+
+```
+lib/engine/        Pure-Dart detection engine (no Flutter imports): rules, facts, scoring
+lib/chat/          Chat model interface, Ollama client, template fallback, output guard
+lib/ui/            Check screens, verdict card, message-check settings
+android/…/kotlin/  Notification listener, warnings, OCR, speech, share intake
+assets/data/       Rules, word lists, official directory, phishing lists, all wording
+schema/            The open "second-opinion verdict" JSON format
+test/              Engine, chat and UI tests
+tool/              Feed refresh, chat benchmark, phone test helpers
+```
+
+## Documentation
+
+| Doc | Contents |
+|---|---|
+| [00 Development](docs/00-development.md) | Setup, phone testing, test messages, data updates |
+| [01 Architecture](docs/01-architecture.md) | The 4-tier pipeline, text and call scope, risk bands, privacy |
+| [02 Engine deep dive](docs/02-engine-deep-dive.md) | Rules, fact checks, data formats, scoring, LLM constraints |
+| [03 Mobile implementation](docs/03-mobile-implementation.md) | Flutter decisions, repo layout, contracts |
+| [04 Roadmap](docs/04-roadmap.md) | What's built, what isn't, and the plan |
+| [UX experiments](docs/ux-experiments/README.md) | Four interaction models, from passive to one-button |
+| [`AGENTS.md`](AGENTS.md) | Non-negotiable rules for every contributor, human or AI |
+| [`schema/verdict.schema.json`](schema/verdict.schema.json) | The verdict format |
+
+## Contributing
+
+Read [`AGENTS.md`](AGENTS.md) first: its ten rules (never "safe", the LLM never decides, numbers
+only from the directory, redact before any network call, …) are non-negotiable. Pick work from
+the [roadmap](docs/04-roadmap.md) in phase order, branch from `main`, and open a pull request
+with `flutter analyze` and `flutter test` passing.
+
+## Background
+
+Pausentry started as a three-person hackathon project in December 2026 and is now maintained
+by one developer. The original team material is in [`docs/archive/`](docs/archive/hackathon/README.md).
+
+No licence has been chosen yet, so all rights are reserved.

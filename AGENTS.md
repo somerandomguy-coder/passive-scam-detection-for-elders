@@ -3,7 +3,9 @@
 Read this file fully before writing code. Then read the doc for your task:
 - `docs/01-architecture.md`: what Pausentry is and why (the 4-tier pipeline, Text + Call scope)
 - `docs/02-engine-deep-dive.md`: rules, fact checks, data formats, scoring, the chat prompt and guard
-- `docs/03-mobile-implementation.md`: Flutter layout, contracts, team split, milestones, setup
+- `docs/03-mobile-implementation.md`: Flutter layout, contracts, setup
+- `docs/04-roadmap.md`: what's built, what's not, and the order of work
+- `docs/00-development.md`: build, test, and try it on a phone
 
 ## What we're building
 **Pausentry** is a phone app that gives older Australians (60+) a calm, plain-English **second opinion** on a suspicious **text message** or **phone call** before money or credentials move. It tells them how likely a scam is, what's at stake, and **one concrete thing to do next**. Then it lets them chat about it in simple language.
@@ -49,13 +51,13 @@ Bands: `noStrongSigns` (grey, never green, never "safe") · `check` (amber) · `
 flutter pub get
 flutter analyze            # must be clean
 flutter test               # must pass
-dart run tool/eval.dart    # detection metrics (false-low-risk rate must stay ~0)
+dart run tool/eval.dart    # (planned, roadmap Phase 1) detection metrics; false-low-risk rate must stay ~0
 flutter run                # on a USB-connected Android phone
 adb reverse tcp:11434 tcp:11434   # lets the phone reach Ollama on the laptop
 ```
 
 ## Workflow
-- Branch per task: `a/<topic>`, `b/<topic>`, `c/<topic>` (by builder). Make small PRs into `main`.
+- Branch per task: `feat/…`, `fix/…`, `docs/…`, `chore/…`. Make small PRs into `main`. `ux/*` branches are experiments; don't merge them without a decision (docs/ux-experiments).
 - Before finishing a task: run `flutter analyze` and `flutter test`, and update docs if behaviour changed.
-- Don't edit files owned by another builder (see docs/03 §2) beyond what's needed to integrate. Note any such edit in the PR.
+- Pick work from `docs/04-roadmap.md` in phase order, and update its status table when you finish.
 - If a requirement is ambiguous, follow docs/02, then docs/01. If they still don't answer it, pick the safer option (higher band, fewer claims) and leave a `// DECISION:` comment.

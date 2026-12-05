@@ -1,6 +1,6 @@
 # Codex task prompts
 
-First-time setup and everyday prompts (sync, PRs, failing tests, reviews) are in [`../00-getting-started.md`](../00-getting-started.md).
+First-time setup and everyday prompts (sync, PRs, failing tests, reviews) are in [`../00-team-onboarding.md`](../00-team-onboarding.md).
 
 How to use these:
 1. Pull `main`, then create your branch (`a/...`, `b/...`, `c/...`).

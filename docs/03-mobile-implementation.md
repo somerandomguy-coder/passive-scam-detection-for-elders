@@ -1,6 +1,8 @@
 # 03: Mobile Implementation Plan (Flutter, Android first)
 
-This is the build plan. [`01-architecture.md`](01-architecture.md) explains **what** the system is and why, and [`02-engine-deep-dive.md`](02-engine-deep-dive.md) explains **how the engine decides**. This doc explains **how we build it in Flutter with 3 people working in parallel**.
+This is the build plan. [`01-architecture.md`](01-architecture.md) explains **what** the system is and why, and [`02-engine-deep-dive.md`](02-engine-deep-dive.md) explains **how the engine decides**. This doc explains **how it is built in Flutter**.
+
+> **Status (Dec 2026):** written for a three-person hackathon. The project now has one maintainer: §4 is kept as the original work breakdown, and what's built versus planned is tracked in [`04-roadmap.md`](04-roadmap.md). Setup lives in [`00-development.md`](00-development.md).
 
 ---
 
@@ -15,77 +17,45 @@ This is the build plan. [`01-architecture.md`](01-architecture.md) explains **wh
 | LLM chat | **Small local model served by Ollama on a laptop**, reached over USB with `adb reverse` | It's the fastest reliable path for a demo. A `ChatModel` interface means we can swap in an on-device model later without touching the UI. |
 | LLM fallback | Templates | The app must work fully with the LLM off. |
 | Modalities | **Text** (paste + Android share sheet) and **Call** (guided tap questions + speak-to-describe) | Agreed scope. |
-| Out of scope | Call audio capture, accessibility overlays, trained classifiers, gamification, screenshot OCR, voice dial-in line (stretch only) | See architecture §8. |
+| Out of scope | Call audio capture, accessibility overlays, trained classifiers, gamification, voice dial-in line (stretch only) | See architecture §8. Screenshot OCR and new-message checks were added later; see architecture §10. |
 
 ---
 
 ## 2. Repo layout
 
+Files marked *(planned)* don't exist yet; see the [roadmap](04-roadmap.md).
+
 ```
 .
-├── AGENTS.md                      # instructions for Codex / AI agents (read first)
-├── README.md
-├── docs/
-│   ├── 01-architecture.md
-│   ├── 02-engine-deep-dive.md
-│   ├── 03-mobile-implementation.md   # this file
-│   └── codex/                        # copy-paste task prompts per builder
-├── schema/verdict.schema.json        # the open verdict format (contract)
-├── pubspec.yaml                      # Flutter app (created at repo root)
+├── AGENTS.md                      # rules for AI coding agents (and humans)
+├── docs/                          # 00 dev guide · 01 architecture · 02 engine · 03 this · 04 roadmap
+├── schema/verdict.schema.json     # the open verdict format (contract)
 ├── lib/
-│   ├── main.dart
+│   ├── main.dart                  # home screen + routing (alerts, shared text)
+│   ├── background_check.dart      # engine in a headless isolate for new-message checks
 │   ├── engine/                    # PURE DART: no `package:flutter` imports allowed
-│   │   ├── models.dart            # CONTRACT: Verdict, Band, Indicators, RuleHit… (frozen early)
-│   │   ├── engine.dart            # PausentryEngine facade (checkText / checkCall)
-│   │   ├── normalise.dart         # Builder A
-│   │   ├── redact.dart            # Builder A
-│   │   ├── extract.dart           # Builder A
-│   │   ├── rules.dart             # Builder A: YAML rule engine + lexicon matcher
-│   │   ├── score.dart             # Builder A: likelihood × consequence → band
-│   │   ├── recommend.dart         # Builder A: actions from rules + directory
-│   │   ├── call_tree.dart         # Builder A: adaptive question tree logic
-│   │   └── facts/                 # Builder B
-│   │       ├── fact_checker.dart  # interface + composite
-│   │       ├── directory.dart     # official-channel directory
-│   │       ├── lookalike.dart     # punycode, confusables skeleton, Levenshtein, brand-token
-│   │       ├── feeds.dart         # phishing feed sets
-│   │       ├── rdap.dart          # domain age (cached)
-│   │       └── phone.dart         # number parsing, country, AU number types
-│   ├── chat/                      # Builder B
-│   │   ├── chat_model.dart        # interface
-│   │   ├── ollama_chat_model.dart
-│   │   ├── template_chat_model.dart  # fallback, no LLM
-│   │   ├── prompt_builder.dart
-│   │   └── output_guard.dart
-│   └── ui/                        # Builder C
-│       ├── home_screen.dart
-│       ├── text_check_screen.dart
-│       ├── call_check_screen.dart
-│       ├── verdict_card.dart
-│       ├── chat_screen.dart
-│       ├── share_card.dart
-│       └── theme.dart             # large type, high contrast
-├── assets/data/                   # bundled data (owned as marked)
-│   ├── rules/au-2026-12.yaml      # A
-│   ├── lexicons/*.txt             # A
-│   ├── call_questions.yaml        # A (content), C renders it
-│   ├── directory/entities.json    # B
-│   ├── brands/brand_tokens.json   # B
-│   ├── feeds/*.txt                # B (snapshot; refreshed by tool/)
-│   └── templates/en-AU.yaml       # B (sentences), A references ids
-├── test/
-│   ├── engine/                    # A + B unit tests
-│   └── chat/                      # B guard tests
-├── tool/
-│   ├── eval.dart                  # A: runs eval set, prints metrics
-│   └── refresh_feeds.dart         # B
-└── eval/
-    ├── texts_scam.jsonl           # A
-    ├── texts_legit.jsonl          # A
-    └── calls_scenarios.jsonl      # A
+│   │   ├── models.dart            # CONTRACT: Verdict, Band, Indicators, RuleHit…
+│   │   ├── engine.dart            # PausentryEngine: pipeline, scoring, recommendations
+│   │   ├── normalise.dart · redact.dart · extract.dart
+│   │   ├── rules.dart             # YAML rule engine + lexicon matcher
+│   │   ├── call_tree.dart         # (planned) adaptive call questions
+│   │   └── facts/                 # directory, lookalike, feeds, rdap, phone, text tricks
+│   ├── chat/                      # ChatModel, Ollama client, templates, prompt, output guard
+│   └── ui/                        # check screens, verdict card, band styles, message checks
+├── android/app/src/main/kotlin/   # notification listener, alerts, OCR, speech, share intake
+├── assets/data/
+│   ├── rules/au-2026-12.yaml · lexicons/*.txt
+│   ├── directory/entities.json · brands/brand_tokens.json · feeds/*.txt
+│   ├── templates/en-AU.yaml       # every sentence the user sees without the LLM
+│   ├── demo/                      # made-up examples + fallback rules for message checks
+│   └── call_questions.yaml        # (planned)
+├── test/                          # engine, chat and UI tests
+├── tool/                          # refresh_feeds, bench_chat, send_test_message, install_ux
+│                                  # eval.dart (planned)
+└── eval/                          # (planned) labelled scam / legit / call sets
 ```
 
-**Ownership rule:** each file has one owner. If you need a change in someone else's file, ask them or open a small PR. `lib/engine/models.dart` and `schema/verdict.schema.json` are **shared contracts**: change them only after agreeing as a team.
+**Contracts:** `lib/engine/models.dart` and `schema/verdict.schema.json` change together, in one PR, with every caller updated.
 
 ---
 
@@ -126,7 +96,9 @@ class PausentryEngine      { Future<Verdict> check(CheckInput input); }
 
 ---
 
-## 4. Team split (3 builders)
+## 4. Original work breakdown (hackathon, 3 builders)
+
+*Historical. Current status per item is in [`04-roadmap.md`](04-roadmap.md) §1.*
 
 ### Builder A: Detection Engine ("the brain"), **viet**
 Owns: `lib/engine/{normalise,redact,extract,rules,score,recommend,call_tree,engine}.dart`, `assets/data/{rules,lexicons,call_questions.yaml}`, `eval/`, `tool/eval.dart`, `test/engine/` (except facts).
@@ -182,7 +154,7 @@ Integration rhythm: merge to `main` at least every 3–4 hours. Every merge must
 Use **Flutter 3.47.x stable** (tested with **3.47.9**, Dart 3.13.7). `pubspec.yaml` enforces this, so `flutter pub get` fails on any other version.
 - Why: Flutter 3.48+ deprecates `package:flutter/material.dart`, so `flutter analyze` fails on our code. Flutter 3.44 and older ship a Dart that's too old for our `sdk: ^3.13.2`.
 - Install: download `flutter_linux_3.47.9-stable.tar.xz` (or the Windows/macOS 3.47.9 build) from https://docs.flutter.dev/release/archive, check its SHA-256 against that page, and extract it. Don't run `flutter upgrade`, because that moves you off 3.47.
-- Moving to a newer Flutter is a team decision: one PR that bumps the range in `pubspec.yaml`, migrates the deprecated imports, and updates this section.
+- Moving to a newer Flutter is a deliberate change: one PR that bumps the range in `pubspec.yaml`, migrates the deprecated imports, and updates this section.
 
 ### Flutter on an Android phone over USB-C
 1. On the phone: Settings → About → tap **Build number** 7 times → Developer options → enable **USB debugging**.
@@ -193,7 +165,7 @@ Use **Flutter 3.47.x stable** (tested with **3.47.9**, Dart 3.13.7). `pubspec.ya
 ### Local LLM (Ollama) reachable from the phone over the same USB cable
 ```bash
 ollama serve                       # on the laptop
-ollama pull <small-model>          # e.g. a 1–4B instruct model; see docs/04-model-choice.md
+ollama pull <small-model>          # e.g. a 1–4B instruct model; see docs/04-roadmap.md Phase 4
 adb reverse tcp:11434 tcp:11434    # phone's localhost:11434 → laptop's Ollama
 ```
 The app calls `http://127.0.0.1:11434/api/chat`. Android blocks plain HTTP by default, so allow cleartext for `127.0.0.1` in the debug build via a network security config. Never enable it for release.
