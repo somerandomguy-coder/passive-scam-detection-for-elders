@@ -1,0 +1,6 @@
+# lex.already_acted: the person says they already did what was asked
+/i (already )?(paid|sent|transferred|moved) (the|my|them|it|\$)(?![a-z])/
+/i (already )?(gave|told|read) (them|him|her) (the|my) (code|pin|password|details|card)(?![a-z])/
+/i (already )?(installed|downloaded) (the|it|that|anydesk|teamviewer)(?![a-z])/
+/i (already )?(clicked|tapped|opened) (the|that) link(?![a-z])/
+/i (already )?(bought|purchased) (the )?(gift cards?|vouchers?|bitcoin)(?![a-z])/

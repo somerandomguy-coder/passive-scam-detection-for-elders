@@ -1,0 +1,19 @@
+# lex.remote_access: remote-control apps and screen sharing
+anydesk
+any desk
+teamviewer
+team viewer
+quicksupport
+quick support
+rustdesk
+ultraviewer
+logmein
+supremo
+ammyy
+remote access
+remote desktop
+screen share
+screen sharing
+share your screen
+/(download|install|open) .{0,25}(app|program|software) .{0,25}(so|to let|and) (we|i|they) can (see|access|fix|help)(?![a-z])/
+/(let|allow) (us|me|them) (into|onto|access) your (computer|phone|device|pc|laptop)(?![a-z])/

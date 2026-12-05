@@ -1,0 +1,12 @@
+# lex.safe_account: asks to move money somewhere "safe". No real bank or agency does this.
+safe account
+secure account
+secured account
+holding account
+protected account
+protection account
+trust account to keep it safe
+new account to protect
+/move (all )?(your|the) (money|savings|funds|super) (to|into)(?![a-z])/
+/transfer .{0,20} to keep it safe(?![a-z])/
+/(money|savings|funds) (is|are) (not safe|at risk)(?![a-z])/

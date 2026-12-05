@@ -1,0 +1,9 @@
+# lex.card_details: asks for card details
+card number
+card details
+cvv
+cvc
+expiry date
+security digits
+/(three|3) digits on the back(?![a-z])/
+/(confirm|update|enter|provide|verify) your (credit |debit )?card(?![a-z])/

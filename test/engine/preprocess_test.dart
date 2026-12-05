@@ -29,6 +29,10 @@ void main() {
         'Hello World\nNext',
       );
     });
+
+    test('maps curly quotes to straight ones', () {
+      expect(normalise('Don\u2019t say \u201Chi\u201D'), 'Don\'t say "hi"');
+    });
   });
 
   group('matchForm', () {

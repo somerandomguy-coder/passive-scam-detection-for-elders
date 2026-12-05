@@ -1,0 +1,7 @@
+# lex.claims_telco_tech: caller says they're from a telco or tech support
+/from (telstra|optus|vodafone|nbn|microsoft|apple|amazon|your internet provider)(?![a-z])/
+tech support
+technical support
+your computer has a virus
+your internet will be cut off
+/(your )?(ip address|router|computer|internet) (has been )?(hacked|compromised|infected)(?![a-z])/

@@ -1,0 +1,15 @@
+# lex.url_shorteners: link-shortening domains (matched against the registered domain)
+bit.ly
+tinyurl.com
+t.co
+ow.ly
+is.gd
+cutt.ly
+rebrand.ly
+shorturl.at
+tiny.cc
+rb.gy
+t.ly
+s.id
+goo.gl
+buff.ly

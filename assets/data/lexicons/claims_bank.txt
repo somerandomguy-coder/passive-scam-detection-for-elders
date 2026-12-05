@@ -1,0 +1,8 @@
+# lex.claims_bank: caller says they're from a bank
+from the bank
+from your bank
+fraud team
+fraud department
+security team
+/(commbank|commonwealth bank|nab|westpac|anz|st george|bendigo|ing|macquarie)(?![a-z])/
+bank's fraud

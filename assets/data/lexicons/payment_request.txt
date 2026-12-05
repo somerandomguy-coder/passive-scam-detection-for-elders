@@ -1,0 +1,12 @@
+# lex.payment_request: asks you to pay or move money
+pay now
+pay today
+make a payment
+payment required
+payid
+bank transfer
+/(pay|transfer|send|deposit) \$?\d/
+/(pay|settle) (the|this|your) (fee|fine|bill|invoice|balance|amount|debt)(?![a-z])/
+/(outstanding|overdue|unpaid) (balance|amount|payment|bill|invoice|debt)(?![a-z])/
+/(send|lend|give|transfer) (me|us) \$?\d/
+/(send|lend|give|transfer) (me|us) .{0,20}(money|cash|funds)(?![a-z])/

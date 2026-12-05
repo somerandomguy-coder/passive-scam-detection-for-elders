@@ -1,0 +1,11 @@
+# lex.family_new_number: "Hi Mum" pattern: a family member on a new number
+/hi (mum|mom|mummy|dad|daddy|nan|nana|nanna|grandma|grandpa|gran|pop)\b.{0,60}(new number|new phone|lost my phone|broke my phone|phone (is )?broken|dropped my phone)(?![a-z])/
+this is my new number
+my new number
+lost my phone
+broke my phone
+phone is broken
+dropped my phone in
+/(can'?t|cannot) (access|log into|get into) my (bank|banking|account|app)(?![a-z])/
+text me on this number
+delete my old number

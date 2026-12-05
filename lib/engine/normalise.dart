@@ -23,6 +23,11 @@ const Map<String, String> _compat = {
   // Ligatures (NFKC decomposes these).
   'ﬀ': 'ff', 'ﬁ': 'fi', 'ﬂ': 'fl', 'ﬃ': 'ffi',
   'ﬄ': 'ffl', 'ﬅ': 'st', 'ﬆ': 'st',
+  // Curly quotes (phones type these), so "don’t" matches "don't".
+  '\u2018': "'",
+  '\u2019': "'",
+  '\u201C': '"',
+  '\u201D': '"',
   // Common compatibility forms.
   '․': '.', '‥': '..', '…': '...',
   '™': 'TM', '№': 'No',

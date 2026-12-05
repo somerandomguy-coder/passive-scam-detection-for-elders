@@ -1,0 +1,8 @@
+# lex.otp_readout: asks you to pass on a code you received. Nobody legitimate asks this.
+read me the code
+read out the code
+tell me the code
+give me the code
+/(read|tell|give|send|share|reply with|forward)( me| us)? (the|that|your) (\d-digit |six digit |6 digit )?(code|pin|otp|passcode|verification code|security code)(?![a-z])/
+/what (is|was) the code (we|i|they) (just )?sent(?![a-z])/
+/code (we|i) just sent (you|to your phone)(?![a-z])/

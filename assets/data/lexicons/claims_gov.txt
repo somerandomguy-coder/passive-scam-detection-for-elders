@@ -1,0 +1,5 @@
+# lex.claims_gov: caller says they're from government or police
+/from (the )?(ato|tax office|centrelink|services australia|mygov|medicare|police|afp|immigration|home affairs|court)(?![a-z])/
+federal police
+australian taxation office
+department of home affairs

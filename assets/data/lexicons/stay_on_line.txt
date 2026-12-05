@@ -1,0 +1,8 @@
+# lex.stay_on_line: keeps you on the phone while you go to the bank
+stay on the line
+don't hang up
+dont hang up
+do not hang up
+keep the line open
+/(go|drive|walk) to (the|your) (bank|branch)(?![a-z])/
+/(we|i)'?ll stay (on the phone|with you)(?![a-z])/

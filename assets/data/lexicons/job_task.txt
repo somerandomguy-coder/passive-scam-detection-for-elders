@@ -1,0 +1,13 @@
+# lex.job_task: "task" job scams
+part time job
+part-time job
+work from home
+earn money from home
+/(complete|finish) .{0,20}tasks(?![a-z])/
+task commission
+/rate (products|hotels|apps)(?![a-z])/
+like videos
+optimise products
+/(\$|aud )?\d+ ?(-|to) ?\$?\d+ (per|a) (day|hour)(?![a-z])/
+recruiter
+whatsapp me
