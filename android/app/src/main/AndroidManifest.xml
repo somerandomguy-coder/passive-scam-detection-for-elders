@@ -9,6 +9,12 @@
          On-device speech recognition only, only while they tap Talk.
          Never call audio. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- "Check my screen" (one-button experiment): ONE picture of the screen,
+         only after the user taps Start on Android's own prompt, each time.
+         Android 14+ needs a short foreground service of type mediaProjection
+         while capturing. The picture is read on the phone and never kept. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
     <application
         android:label="Pausentry"
         android:name="${applicationName}"
@@ -69,6 +75,31 @@
         <receiver
             android:name=".StatusActionReceiver"
             android:exported="false"/>
+        <!-- "Check my screen": invisible, so the user's message stays on
+             screen while Android asks for permission to look once. -->
+        <activity
+            android:name=".ScreenCheckActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity="au.pausentry.pausentry.screencheck"
+            android:launchMode="singleTask"
+            android:theme="@style/ScreenCheckTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"/>
+        <service
+            android:name=".ScreenCaptureService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection"/>
+        <!-- Quick Settings tile "Is this a scam?". -->
+        <service
+            android:name=".ScreenCheckTile"
+            android:exported="true"
+            android:label="Is this a scam?"
+            android:icon="@drawable/ic_stat_pausentry"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE"/>
+            </intent-filter>
+        </service>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
@@ -84,6 +115,10 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- Read a verdict aloud with the phone's own voice (Android 11+). -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE"/>
         </intent>
         <!-- Lets us find the phone's speech recogniser (Android 11+). -->
         <intent>

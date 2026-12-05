@@ -17,6 +17,7 @@ class MainActivity : FlutterActivity() {
     private var pendingPermission: MethodChannel.Result? = null
     private var launchPayload: Map<String, Any?>? = null
     private var inputs: InputTools? = null
+    private var screen: ScreenCheckBridge? = null
 
     private val listener by lazy { ComponentName(this, MessageCheckService::class.java) }
 
@@ -25,6 +26,7 @@ class MainActivity : FlutterActivity() {
         launchPayload = payloadOf(intent)
         showOverLockScreenIfAlert(intent)
         inputs = InputTools(this, flutterEngine.dartExecutor.binaryMessenger)
+        screen = ScreenCheckBridge(this, flutterEngine.dartExecutor.binaryMessenger)
         val ch = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
         channel = ch
         MessageChecks.onChanged = { runOnUiThread { ch.invokeMethod("stateChanged", null) } }
@@ -109,6 +111,12 @@ class MainActivity : FlutterActivity() {
         super.onStop()
         leaveLockScreen()
         inputs?.release() // never keep the microphone in the background
+        screen?.stopSpeaking()
+    }
+
+    override fun onDestroy() {
+        screen?.release()
+        super.onDestroy()
     }
 
     @Deprecated("Framework callback")
@@ -181,6 +189,7 @@ class MainActivity : FlutterActivity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (inputs?.onRequestPermissionsResult(requestCode, grantResults) == true) return
+        if (screen?.onRequestPermissionsResult(requestCode, grantResults) == true) return
         if (requestCode == REQ_NOTIFY) {
             pendingPermission?.success(notificationsAllowed())
             pendingPermission = null
@@ -206,6 +215,9 @@ class MainActivity : FlutterActivity() {
         }
 
         val open = i.getStringExtra(MessageCheckNotifications.EXTRA_OPEN) ?: return null
+        // "Check my screen": the words wait in ScreenReader (memory only);
+        // the app asks for them once over its own channel.
+        if (open == ScreenCheckActivity.OPEN_SCREEN) return mapOf("open" to open)
         val payload = mutableMapOf<String, Any?>(
             "open" to open,
             "ruleIds" to i.getStringArrayExtra(MessageCheckNotifications.EXTRA_RULE_IDS)?.toList(),
