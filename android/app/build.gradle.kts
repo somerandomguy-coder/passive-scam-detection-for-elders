@@ -48,3 +48,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Screenshot OCR, on the device (bundled Latin model, no network).
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+}

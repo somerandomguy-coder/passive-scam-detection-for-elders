@@ -64,12 +64,20 @@ class VerdictCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            Text(
-              actions.isEmpty
-                  ? 'Check with them using a number or app you find yourself.'
-                  : actions.first.plain,
-              style: body,
-            ),
+            if (actions.isEmpty)
+              const Text(
+                'Check with them using a number or app you find yourself.',
+                style: body,
+              )
+            else if (verdict.band == Band.protect)
+              // Already acted: the top steps, in order.
+              for (final (i, a) in actions.take(3).indexed)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text('${i + 1}. ${a.plain}', style: body),
+                )
+            else
+              Text(actions.first.plain, style: body),
             if (verdict.teachBack != null) ...[
               const SizedBox(height: 16),
               Text(

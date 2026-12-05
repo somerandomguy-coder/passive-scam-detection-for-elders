@@ -113,10 +113,10 @@ object MessageCheckNotifications {
         val todo = match.action.ifEmpty { "Don't reply, tap links or pay yet. Check it yourself first." }
         val id = 20_000 + (requestCode and 0xffff)
 
-        fun open(code: Int, acted: Boolean): PendingIntent {
+        fun open(code: Int, acted: Boolean, destination: String = OPEN_ALERT): PendingIntent {
             val intent = Intent(ctx, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
-                putExtra(EXTRA_OPEN, OPEN_ALERT)
+                putExtra(EXTRA_OPEN, destination)
                 putExtra(EXTRA_RULE_IDS, match.ruleIds.toTypedArray())
                 putExtra(EXTRA_BAND, match.band)
                 putExtra(EXTRA_APP_LABEL, appLabel)
@@ -137,15 +137,27 @@ object MessageCheckNotifications {
                 .bigText("$why\n\nWhat to do: $todo")
                 .setSummaryText("Pausentry · trial check"))
             .setSubText("Pausentry · trial check")
-            .setCategory(Notification.CATEGORY_RECOMMENDATION)
+            .setCategory(if (stop) Notification.CATEGORY_ALARM else Notification.CATEGORY_RECOMMENDATION)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setShowWhen(true)
             .setAutoCancel(true)
             .setContentIntent(open(10_000 + (requestCode and 0xffff), acted = false))
+            .apply {
+                // STOP: full-screen alert. Android opens Pausentry's STOP
+                // screen (over the lock screen if locked); if the phone is
+                // in use it shows as a large pop-up instead. Not an overlay:
+                // needs no "display over other apps" permission.
+                if (stop && InputTools.canFullScreen(ctx)) {
+                    setFullScreenIntent(open(60_000 + (requestCode and 0xffff), acted = false), true)
+                }
+            }
             .addAction(Notification.Action.Builder(null, "See why",
                 open(30_000 + (requestCode and 0xffff), acted = false)).build())
             .addAction(Notification.Action.Builder(null, "I already replied or paid",
                 open(40_000 + (requestCode and 0xffff), acted = true)).build())
+            .addAction(Notification.Action.Builder(null, "Paste for a full check",
+                open(70_000 + (requestCode and 0xffff), acted = false,
+                    destination = OPEN_PASTE)).build())
             .build()
         nm(ctx).notify(id, n)
     }

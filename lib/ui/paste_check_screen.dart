@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import '../engine/engine.dart';
 import '../engine/models.dart';
 import 'band_style.dart';
+import 'inputs_api.dart';
 import 'verdict_card.dart';
 
 class PasteCheckScreen extends StatefulWidget {
@@ -16,7 +17,15 @@ class PasteCheckScreen extends StatefulWidget {
 
   /// Set when opened from a "couldn't read this message" reminder.
   final String? fromApp;
-  const PasteCheckScreen({super.key, required this.engine, this.fromApp});
+
+  /// Screenshot reading. Null hides the button (desktop, tests).
+  final InputsApi? inputs;
+  const PasteCheckScreen({
+    super.key,
+    required this.engine,
+    this.fromApp,
+    this.inputs,
+  });
 
   @override
   State<PasteCheckScreen> createState() => _PasteCheckScreenState();
@@ -46,6 +55,36 @@ class _PasteCheckScreenState extends State<PasteCheckScreen> {
     final t = data?.text?.trim();
     if (t == null || t.isEmpty || !mounted) return;
     _text.text = t;
+  }
+
+  String? _note;
+  bool _reading = false;
+
+  /// The user picks a screenshot; its text is read on the phone and put in
+  /// the box, so they can see and fix it before checking.
+  Future<void> _readScreenshot() async {
+    setState(() {
+      _reading = true;
+      _note = null;
+    });
+    String? text;
+    String? note;
+    try {
+      text = await widget.inputs!.readScreenshot();
+      if (text != null && text.trim().isEmpty) {
+        note = "We couldn't find any words in that picture. Try another one.";
+      }
+    } catch (_) {
+      note =
+          "We couldn't read that picture. Try another one, or paste the "
+          'message instead.';
+    }
+    if (!mounted) return;
+    setState(() {
+      _reading = false;
+      _note = note;
+    });
+    if (text != null && text.trim().isNotEmpty) _text.text = text.trim();
   }
 
   Future<void> _check() async {
@@ -83,9 +122,11 @@ class _PasteCheckScreenState extends State<PasteCheckScreen> {
           children: [
             Text(
               widget.fromApp == null
-                  ? 'Copy the message you are not sure about, then paste it here.'
+                  ? 'Paste the message you are not sure about, or pick a '
+                        'screenshot of it.'
                   : 'We could not read your new ${widget.fromApp} message. '
-                        'Copy it from ${widget.fromApp}, then paste it here.',
+                        'Copy it from ${widget.fromApp} and paste it here, or '
+                        'take a screenshot of it and pick it here.',
               style: body,
             ),
             const SizedBox(height: 8),
@@ -113,6 +154,24 @@ class _PasteCheckScreenState extends State<PasteCheckScreen> {
                 label: const Text('Paste', style: TextStyle(fontSize: 20)),
               ),
             ),
+            if (widget.inputs != null) ...[
+              const SizedBox(height: 12),
+              SizedBox(
+                height: 56,
+                child: OutlinedButton.icon(
+                  onPressed: _reading ? null : _readScreenshot,
+                  icon: const Icon(Icons.image_search),
+                  label: Text(
+                    _reading ? 'Reading the picture…' : 'Read a screenshot',
+                    style: const TextStyle(fontSize: 20),
+                  ),
+                ),
+              ),
+            ],
+            if (_note != null) ...[
+              const SizedBox(height: 12),
+              Text(_note!, style: body),
+            ],
             const SizedBox(height: 12),
             SizedBox(
               height: 64,

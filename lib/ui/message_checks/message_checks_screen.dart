@@ -9,7 +9,14 @@ const _h2 = TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: _ink);
 
 class MessageChecksScreen extends StatelessWidget {
   final MessageChecksController controller;
-  const MessageChecksScreen({super.key, required this.controller});
+
+  /// Opens Android's full-screen alert setting. Null hides that row.
+  final VoidCallback? onAllowFullScreen;
+  const MessageChecksScreen({
+    super.key,
+    required this.controller,
+    this.onAllowFullScreen,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -33,10 +40,29 @@ class MessageChecksScreen extends StatelessWidget {
                   'When a new message arrives in an app you choose below, '
                   'Pausentry reads the text that shows in the notification. '
                   'It checks it on this phone. If it looks like a scam, '
-                  'Pausentry sends you a warning.',
+                  'Pausentry warns you straight away. If an app hides the '
+                  'words, Pausentry reminds you to check it yourself.',
                   style: _body,
                 ),
                 const SizedBox(height: 16),
+                if (s.enabled &&
+                    !s.fullScreenAllowed &&
+                    onAllowFullScreen != null) ...[
+                  const Text('Make warnings hard to miss', style: _h2),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Let Pausentry show a STOP warning on the whole screen, '
+                    'like an alarm, even when the phone is locked. Turn on '
+                    '"Full screen notifications" for Pausentry.',
+                    style: _body,
+                  ),
+                  const SizedBox(height: 12),
+                  _BigButton(
+                    label: 'Allow full-screen warnings',
+                    onPressed: onAllowFullScreen,
+                  ),
+                  const SizedBox(height: 24),
+                ],
                 const Text('What it can see', style: _h2),
                 const SizedBox(height: 8),
                 const Text(

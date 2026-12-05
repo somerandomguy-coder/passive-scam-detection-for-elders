@@ -14,6 +14,9 @@ class MessageCheckStatus {
 
   /// Pausentry may post notifications (needed for warnings and the status).
   final bool notificationsAllowed;
+
+  /// Android lets STOP warnings open full screen (Android 14+ asks the user).
+  final bool fullScreenAllowed;
   final bool enabled;
   final bool paused;
   final List<String> apps;
@@ -22,6 +25,7 @@ class MessageCheckStatus {
   const MessageCheckStatus({
     this.accessGranted = false,
     this.notificationsAllowed = false,
+    this.fullScreenAllowed = false,
     this.enabled = false,
     this.paused = false,
     this.apps = const [],
@@ -38,6 +42,7 @@ class MessageCheckStatus {
       MessageCheckStatus(
         accessGranted: m['accessGranted'] == true,
         notificationsAllowed: m['notificationsAllowed'] == true,
+        fullScreenAllowed: m['fullScreenAllowed'] == true,
         enabled: m['enabled'] == true,
         paused: m['paused'] == true,
         apps: [for (final a in (m['apps'] as List?) ?? const []) '$a'],

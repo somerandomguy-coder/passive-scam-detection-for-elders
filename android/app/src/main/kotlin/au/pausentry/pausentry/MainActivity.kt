@@ -16,12 +16,15 @@ class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
     private var pendingPermission: MethodChannel.Result? = null
     private var launchPayload: Map<String, Any?>? = null
+    private var inputs: InputTools? = null
 
     private val listener by lazy { ComponentName(this, MessageCheckService::class.java) }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         launchPayload = payloadOf(intent)
+        showOverLockScreenIfAlert(intent)
+        inputs = InputTools(this, flutterEngine.dartExecutor.binaryMessenger)
         val ch = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
         channel = ch
         MessageChecks.onChanged = { runOnUiThread { ch.invokeMethod("stateChanged", null) } }
@@ -71,7 +74,38 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        showOverLockScreenIfAlert(intent)
         payloadOf(intent)?.let { channel?.invokeMethod("openPayload", it) }
+    }
+
+    /**
+     * A full-screen scam warning may open us while the phone is locked: show
+     * the warning over the lock screen and wake the screen. Only for that
+     * case, and undone when we leave (see onStop), so Pausentry is never
+     * left usable over the lock screen.
+     */
+    private fun showOverLockScreenIfAlert(i: Intent?) {
+        if (i?.getStringExtra(MessageCheckNotifications.EXTRA_OPEN) !=
+            MessageCheckNotifications.OPEN_ALERT) return
+        if (Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (Build.VERSION.SDK_INT >= 27) {
+            setShowWhenLocked(false)
+            setTurnScreenOn(false)
+        }
+        inputs?.release() // never keep the microphone in the background
+    }
+
+    @Deprecated("Framework callback")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (inputs?.onActivityResult(requestCode, resultCode, data) == true) return
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     override fun onResume() {
@@ -85,6 +119,7 @@ class MainActivity : FlutterActivity() {
         return mapOf(
             "accessGranted" to accessGranted(),
             "notificationsAllowed" to notificationsAllowed(),
+            "fullScreenAllowed" to InputTools.canFullScreen(this),
             "enabled" to prefs.enabled,
             "paused" to prefs.paused,
             "apps" to prefs.apps.toList(),
@@ -136,6 +171,7 @@ class MainActivity : FlutterActivity() {
         requestCode: Int, permissions: Array<out String>, grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (inputs?.onRequestPermissionsResult(requestCode, grantResults) == true) return
         if (requestCode == REQ_NOTIFY) {
             pendingPermission?.success(notificationsAllowed())
             pendingPermission = null
