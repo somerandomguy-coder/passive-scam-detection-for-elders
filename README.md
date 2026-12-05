@@ -11,6 +11,7 @@ and tells them, in plain English, how likely it is to be a scam and the one thin
 ![Android](https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white)
 ![Status: prototype](https://img.shields.io/badge/status-prototype-orange)
 ![Runs on the phone](https://img.shields.io/badge/detection-on--device-0F4C5C)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 
 </div>
 
@@ -174,9 +175,19 @@ only from the directory, redact before any network call, …) are non-negotiable
 the [roadmap](docs/04-roadmap.md) in phase order, branch from `main`, and open a pull request
 with `flutter analyze` and `flutter test` passing.
 
-## Background
+## Team
 
-Pausentry started as a three-person hackathon project in December 2026 and is now maintained
-by one developer. The original team material is in [`docs/archive/`](docs/archive/hackathon/README.md).
+| | Role and focus |
+|---|---|
+| **Cecilia (Xinlin) Zhu** | Team lead · business, research and product direction |
+| **Nam Le** | Tech lead · official-channel directory, fact checks, templates, chat and output guard, Android app, message checks |
+| **Nguyen Trong Viet** | Technical · text cleanup, personal-detail redaction, indicator extraction, the YAML rule engine and rules |
+| **Karlie Zhang** | Technical · app and older-user experience |
 
-No licence has been chosen yet, so all rights are reserved.
+Pausentry started as a hackathon project in December 2026. The original team material is in
+[`docs/archive/`](docs/archive/hackathon/README.md).
+
+## License
+
+Licensed under the [Apache License, Version 2.0](LICENSE). See [`NOTICE`](NOTICE).
+The licence does not grant use of the Pausentry name.
