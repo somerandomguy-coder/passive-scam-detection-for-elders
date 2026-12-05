@@ -41,7 +41,7 @@ class MessageCheckService : NotificationListenerService() {
         val prefs = MessageCheckPrefs(this)
         if (!prefs.active) return
         if (sbn.packageName == packageName) return
-        if (sbn.packageName !in prefs.apps) return
+        if (sbn.packageName !in prefs.apps && !isDebugTestSource(sbn.packageName)) return
         val n = sbn.notification ?: return
         if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
 
@@ -57,9 +57,17 @@ class MessageCheckService : NotificationListenerService() {
         if (!recent.add(dedupe)) return
         if (recent.size > 50) recent.remove(recent.first())
 
-        val label = MessageCheckPrefs.KNOWN_APPS[sbn.packageName] ?: "a messaging app"
+        val label = MessageCheckPrefs.KNOWN_APPS[sbn.packageName]
+            ?: if (sbn.packageName == "com.android.shell") "a test message" else "a messaging app"
         MessageCheckNotifications.postAlert(this, match, label, dedupe)
     }
+
+    /** Debug builds only: notifications posted over adb (`cmd notification
+     *  post`) count as a messaging app, so the flow can be tested without a
+     *  second phone. Release builds never accept them. */
+    private fun isDebugTestSource(pkg: String): Boolean =
+        pkg == "com.android.shell" &&
+            (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
     fun disconnect() {
         try {
