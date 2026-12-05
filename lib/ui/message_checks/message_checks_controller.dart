@@ -15,10 +15,7 @@ class MessageChecksController extends ChangeNotifier {
   void Function(OpenPayload payload)? onOpen;
 
   MessageChecksController(this.api) {
-    api.setHandlers(
-      onStateChanged: refresh,
-      onOpen: (p) => onOpen?.call(p),
-    );
+    api.setHandlers(onStateChanged: refresh, onOpen: (p) => onOpen?.call(p));
   }
 
   Future<void> refresh() async {
@@ -38,10 +35,10 @@ class MessageChecksController extends ChangeNotifier {
   /// 3. If Android access is missing, open its settings page. Checks start
   ///    by themselves once the user allows it and comes back.
   Future<void> turnOn() => _busy(() async {
-        await api.requestPostNotifications();
-        status = await api.setEnabled(true);
-        if (!status.accessGranted) await api.openAccessSettings();
-      });
+    await api.requestPostNotifications();
+    status = await api.setEnabled(true);
+    if (!status.accessGranted) await api.openAccessSettings();
+  });
 
   Future<void> pause() => _busy(() async => status = await api.setPaused(true));
 
@@ -56,10 +53,10 @@ class MessageChecksController extends ChangeNotifier {
   Future<void> openAndroidSettings() => api.openAccessSettings();
 
   Future<void> setAppChosen(String appId, bool chosen) => _busy(() async {
-        final apps = {...status.apps};
-        chosen ? apps.add(appId) : apps.remove(appId);
-        status = await api.setApps(apps.toList());
-      });
+    final apps = {...status.apps};
+    chosen ? apps.add(appId) : apps.remove(appId);
+    status = await api.setApps(apps.toList());
+  });
 
   Future<OpenPayload?> takeLaunchPayload() async {
     try {

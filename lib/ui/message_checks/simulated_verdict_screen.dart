@@ -20,15 +20,42 @@ class DemoRule {
 
 class DemoRuleBook {
   final Map<String, DemoRule> rules;
-  const DemoRuleBook(this.rules);
+
+  /// Shown when the user says they already replied or paid.
+  final String actedHeadline;
+  final List<String> actedSteps;
+  const DemoRuleBook(
+    this.rules, {
+    this.actedHeadline = _actedHeadline,
+    this.actedSteps = _actedSteps,
+  });
+
+  static const _actedHeadline = 'Act now. You can still protect yourself.';
+  static const _actedSteps = [
+    'If you gave bank details or paid, call your bank now. Use the number on '
+        'your card or in your banking app.',
+    'Tell someone you trust. This happens to many people. It is not your fault.',
+  ];
 
   factory DemoRuleBook.fromJson(String source) {
     final j = jsonDecode(source) as Map<String, dynamic>;
-    return DemoRuleBook({
-      for (final r in (j['rules'] as List).cast<Map<String, dynamic>>())
-        r['id'] as String: DemoRule(r['id'] as String, r['band'] as String,
-            r['plain'] as String, r['action'] as String),
-    });
+    final acted = j['already_acted'] as Map<String, dynamic>?;
+    final steps = [
+      for (final s in (acted?['steps'] as List?) ?? const []) '$s',
+    ];
+    return DemoRuleBook(
+      {
+        for (final r in (j['rules'] as List).cast<Map<String, dynamic>>())
+          r['id'] as String: DemoRule(
+            r['id'] as String,
+            r['band'] as String,
+            r['plain'] as String,
+            r['action'] as String,
+          ),
+      },
+      actedHeadline: (acted?['headline'] as String?) ?? _actedHeadline,
+      actedSteps: steps.isEmpty ? _actedSteps : steps,
+    );
   }
 
   static const asset = 'assets/data/demo/message_check_rules.json';
@@ -37,8 +64,15 @@ class DemoRuleBook {
 class SimulatedVerdictScreen extends StatelessWidget {
   final OpenPayload payload;
   final DemoRuleBook rules;
-  const SimulatedVerdictScreen(
-      {super.key, required this.payload, required this.rules});
+
+  /// Opens the paste check, to check the full message with the real engine.
+  final VoidCallback? onCheckFully;
+  const SimulatedVerdictScreen({
+    super.key,
+    required this.payload,
+    required this.rules,
+    this.onCheckFully,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -51,12 +85,16 @@ class SimulatedVerdictScreen extends StatelessWidget {
     for (final r in hits) {
       band = maxBand(band, BandStyle.bandFromWire(r.band));
     }
-    final headline = band.severity >= Band.stop.severity
+    // "I already replied or paid" → PROTECT (consequence beats wording).
+    if (payload.acted) band = maxBand(band, Band.protect);
+    final headline = payload.acted
+        ? rules.actedHeadline
+        : band.severity >= Band.stop.severity
         ? 'STOP. This looks like a scam.'
         : 'CHECK before you do anything.';
     final style = BandStyle.of(band);
     final fill = style.fill, border = style.border;
-    const ink = Color(0xFF1A1A1A);
+    const ink = kInk;
     const body = TextStyle(fontSize: 20, height: 1.4, color: ink);
     final action = hits.isEmpty
         ? 'Check it yourself using a number or app you already know.'
@@ -78,28 +116,66 @@ class SimulatedVerdictScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('SIMULATED CHECK · demo rules',
-                      style: TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w700, color: border)),
-                  const SizedBox(height: 8),
-                  Text(headline,
-                      style: const TextStyle(
-                          fontSize: 28, fontWeight: FontWeight.w800, color: ink)),
+                  Text(
+                    'SIMULATED CHECK · demo rules',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: border,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   Text(
-                      'About a new message in ${payload.appLabel ?? 'a messaging app'}.',
-                      style: body),
+                    headline,
+                    style: const TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w800,
+                      color: ink,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'About a new message in ${payload.appLabel ?? 'a messaging app'}.',
+                    style: body,
+                  ),
                   const SizedBox(height: 12),
-                  for (final r in hits.take(3)) Text('• ${r.plain}', style: body),
+                  for (final r in hits.take(3))
+                    Text('• ${r.plain}', style: body),
                   const SizedBox(height: 16),
-                  const Text('What to do',
-                      style: TextStyle(
-                          fontSize: 22, fontWeight: FontWeight.w700, color: ink)),
+                  const Text(
+                    'What to do',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      color: ink,
+                    ),
+                  ),
                   const SizedBox(height: 4),
-                  Text(action, style: body),
+                  if (payload.acted)
+                    for (final (i, step) in rules.actedSteps.indexed)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Text('${i + 1}. $step', style: body),
+                      )
+                  else
+                    Text(action, style: body),
                 ],
               ),
             ),
+            if (onCheckFully != null) ...[
+              const SizedBox(height: 16),
+              SizedBox(
+                height: 56,
+                child: OutlinedButton(
+                  onPressed: onCheckFully,
+                  child: const Text(
+                    'Paste the message for a full check',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 20),
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             const Text(
               'This is a trial feature. The result comes from simple demo '

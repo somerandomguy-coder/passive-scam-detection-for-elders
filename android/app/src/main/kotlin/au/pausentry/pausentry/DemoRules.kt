@@ -9,16 +9,48 @@ import org.json.JSONObject
  * Deterministic phrase matching, on the device. The text passed to [match]
  * is never stored or logged; only matched rule ids leave this class.
  */
-class DemoRules private constructor(val version: String, private val rules: List<Rule>) {
+class DemoRules private constructor(
+    val version: String,
+    private val rules: List<Rule>,
+    private val unreadableExact: Set<String> = emptySet(),
+    private val unreadableRegex: List<Regex> = emptyList(),
+    private val minLength: Int = 4,
+) {
 
     data class Rule(
         val id: String,
         val band: String,
         val groups: List<List<String>>,
         val needsLink: Boolean,
+        val plain: String = "",
+        val action: String = "",
     )
 
-    data class Match(val ruleIds: List<String>, val band: String)
+    /** [plain]/[action] are the top rule's sentences from the data file. */
+    data class Match(
+        val ruleIds: List<String>,
+        val band: String,
+        val plain: String = "",
+        val action: String = "",
+    )
+
+    /**
+     * True when the notification doesn't show the message itself (hidden
+     * content, "sent you a photo", "2 new messages", Android hiding a code).
+     * We can't check those, so the user gets a gentle "check it yourself"
+     * nudge instead of silence. Null/empty text counts as unreadable.
+     */
+    /** Too short to hold a scam ("ok", "👍"): ignore quietly, no nudge. */
+    fun isTooShort(text: String): Boolean =
+        normalise(text).trimEnd('.', '!').length < minLength
+
+    fun isUnreadable(text: String?): Boolean {
+        if (text == null) return true
+        val t = normalise(text).trimEnd('.', '!')
+        if (t.isEmpty()) return true
+        if (t in unreadableExact) return true
+        return unreadableRegex.any { it.matches(t) }
+    }
 
     /** Returns the matching rules (highest band first), or null. */
     fun match(text: String): Match? {
@@ -29,8 +61,9 @@ class DemoRules private constructor(val version: String, private val rules: List
             (!r.needsLink || hasLink) && r.groups.all { g -> g.any { contains(t, it) } }
         }
         if (hits.isEmpty()) return null
-        val band = hits.maxByOrNull { BAND_ORDER.indexOf(it.band) }!!.band
-        return Match(hits.map { it.id }, band)
+        val sorted = hits.sortedByDescending { BAND_ORDER.indexOf(it.band) }
+        val top = sorted.first()
+        return Match(sorted.map { it.id }, top.band, top.plain, top.action)
     }
 
     companion object {
@@ -63,9 +96,19 @@ class DemoRules private constructor(val version: String, private val rules: List
                         (0 until g.length()).map { g.getString(it).lowercase() }
                     },
                     needsLink = r.optBoolean("needs_link", false),
+                    plain = r.optString("plain", ""),
+                    action = r.optString("action", ""),
                 )
             }
-            return DemoRules(root.optString("version", "demo"), rules)
+            val u = root.optJSONObject("unreadable")
+            val exact = u?.optJSONArray("exact")?.let { a ->
+                (0 until a.length()).map { a.getString(it).lowercase() }.toSet()
+            } ?: emptySet()
+            val regex = u?.optJSONArray("regex")?.let { a ->
+                (0 until a.length()).map { Regex(a.getString(it)) }
+            } ?: emptyList()
+            return DemoRules(root.optString("version", "demo"), rules, exact, regex,
+                u?.optInt("min_length", 4) ?: 4)
         }
 
         /** Lowercase, collapse whitespace. */

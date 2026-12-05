@@ -81,8 +81,9 @@ class MessageChecksScreen extends StatelessWidget {
                 const SizedBox(height: 24),
                 if (!controller.supported)
                   const Text(
-                      'Message checks work only on Android phones.',
-                      style: _body)
+                    'Message checks work only on Android phones.',
+                    style: _body,
+                  )
                 else if (!s.enabled)
                   _BigButton(
                     label: 'Turn on message checks',
@@ -109,8 +110,11 @@ class MessageChecksScreen extends StatelessWidget {
 class MessageChecksStatusCard extends StatelessWidget {
   final MessageChecksController controller;
   final VoidCallback? onOpenSettings;
-  const MessageChecksStatusCard(
-      {super.key, required this.controller, this.onOpenSettings});
+  const MessageChecksStatusCard({
+    super.key,
+    required this.controller,
+    this.onOpenSettings,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -127,18 +131,18 @@ class MessageChecksStatusCard extends StatelessWidget {
                 const Color(0xFF8A6100),
               )
             : s.paused
-                ? (
-                    'Message checks are paused',
-                    'Pausentry is not checking your messages.',
-                    const Color(0xFFEDEDED),
-                    const Color(0xFF555555),
-                  )
-                : (
-                    'Message checks are ON',
-                    'New messages are checked on this phone. Nothing is saved.',
-                    const Color(0xFFE3EEF9),
-                    const Color(0xFF1F4E79),
-                  );
+            ? (
+                'Message checks are paused',
+                'Pausentry is not checking your messages.',
+                const Color(0xFFEDEDED),
+                const Color(0xFF555555),
+              )
+            : (
+                'Message checks are ON',
+                'New messages are checked on this phone. Nothing is saved.',
+                const Color(0xFFE3EEF9),
+                const Color(0xFF1F4E79),
+              );
         return Semantics(
           container: true,
           liveRegion: true,
@@ -152,45 +156,60 @@ class MessageChecksStatusCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(title,
-                    style: const TextStyle(
-                        fontSize: 22, fontWeight: FontWeight.w800, color: _ink)),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: _ink,
+                  ),
+                ),
                 const SizedBox(height: 6),
                 Text(detail, style: _body),
                 if (!s.notificationsAllowed) ...[
                   const SizedBox(height: 6),
                   const Text(
-                      'Notifications for Pausentry are off, so warnings '
-                      'cannot be shown.',
-                      style: _body),
+                    'Notifications for Pausentry are off, so warnings '
+                    'cannot be shown.',
+                    style: _body,
+                  ),
                 ],
                 const SizedBox(height: 12),
-                Row(children: [
-                  Expanded(
-                    child: s.waitingForAccess
-                        ? _SmallButton(
-                            label: 'Open Settings',
-                            onPressed: controller.openAndroidSettings)
-                        : _SmallButton(
-                            label: s.paused ? 'Resume' : 'Pause',
-                            onPressed: controller.busy
-                                ? null
-                                : (s.paused ? controller.resume : controller.pause)),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _SmallButton(
+                Row(
+                  children: [
+                    Expanded(
+                      child: s.waitingForAccess
+                          ? _SmallButton(
+                              label: 'Open Settings',
+                              onPressed: controller.openAndroidSettings,
+                            )
+                          : _SmallButton(
+                              label: s.paused ? 'Resume' : 'Pause',
+                              onPressed: controller.busy
+                                  ? null
+                                  : (s.paused
+                                        ? controller.resume
+                                        : controller.pause),
+                            ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _SmallButton(
                         label: 'Turn off',
                         outlined: true,
-                        onPressed: controller.busy ? null : controller.turnOff),
-                  ),
-                ]),
+                        onPressed: controller.busy ? null : controller.turnOff,
+                      ),
+                    ),
+                  ],
+                ),
                 if (onOpenSettings != null)
                   TextButton(
                     onPressed: onOpenSettings,
                     style: TextButton.styleFrom(minimumSize: const Size(0, 56)),
-                    child: const Text('More about message checks',
-                        style: TextStyle(fontSize: 18)),
+                    child: const Text(
+                      'More about message checks',
+                      style: TextStyle(fontSize: 18),
+                    ),
                   ),
               ],
             ),
@@ -205,33 +224,41 @@ class _PocBanner extends StatelessWidget {
   const _PocBanner();
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: const Color(0xFFE8EEF7),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: const Text(
-          'TRIAL FEATURE: uses simple demo rules. Results are simulated.',
-          style: TextStyle(fontSize: 18, color: _ink),
-        ),
-      );
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: const Color(0xFFE8EEF7),
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: const Text(
+      'TRIAL FEATURE: uses simple demo rules. Results are simulated.',
+      style: TextStyle(fontSize: 18, color: _ink),
+    ),
+  );
 }
 
 class _BigButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final bool outlined;
-  const _BigButton({required this.label, this.onPressed, this.outlined = false});
+  const _BigButton({
+    required this.label,
+    this.onPressed,
+    this.outlined = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     final child = Padding(
       padding: const EdgeInsets.symmetric(vertical: 16),
-      child: Text(label,
-          textAlign: TextAlign.center, style: const TextStyle(fontSize: 22)),
+      child: Text(
+        label,
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 22),
+      ),
     );
     final style = ButtonStyle(
-        minimumSize: WidgetStateProperty.all(const Size.fromHeight(64)));
+      minimumSize: WidgetStateProperty.all(const Size.fromHeight(64)),
+    );
     return outlined
         ? OutlinedButton(onPressed: onPressed, style: style, child: child)
         : FilledButton(onPressed: onPressed, style: style, child: child);
@@ -242,13 +269,17 @@ class _SmallButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final bool outlined;
-  const _SmallButton(
-      {required this.label, this.onPressed, this.outlined = false});
+  const _SmallButton({
+    required this.label,
+    this.onPressed,
+    this.outlined = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     final style = ButtonStyle(
-        minimumSize: WidgetStateProperty.all(const Size.fromHeight(56)));
+      minimumSize: WidgetStateProperty.all(const Size.fromHeight(56)),
+    );
     final text = Text(label, style: const TextStyle(fontSize: 20));
     return outlined
         ? OutlinedButton(onPressed: onPressed, style: style, child: text)

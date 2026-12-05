@@ -17,8 +17,13 @@ import android.content.Intent
  */
 object MessageCheckNotifications {
     private const val STATUS_CHANNEL = "message_checks_status"
-    private const val ALERT_CHANNEL = "message_checks_alerts"
+    // v2: channel settings (vibration) can't change once created, so new id.
+    private const val ALERT_CHANNEL = "scam_warnings_v2"
+    private const val OLD_ALERT_CHANNEL = "message_checks_alerts"
+    private const val UNREADABLE_CHANNEL = "unreadable_messages"
     const val STATUS_ID = 1001
+    private const val UNREADABLE_ID_BASE = 3000
+    const val EXTRA_NOTIFICATION_ID = "pausentry_notification_id"
 
     const val EXTRA_OPEN = "pausentry_open"
     const val OPEN_SETTINGS = "message_checks"
@@ -26,6 +31,13 @@ object MessageCheckNotifications {
     const val EXTRA_RULE_IDS = "pausentry_rule_ids"
     const val EXTRA_BAND = "pausentry_band"
     const val EXTRA_APP_LABEL = "pausentry_app_label"
+    const val EXTRA_ACTED = "pausentry_acted"
+    const val OPEN_PASTE = "paste"
+
+    /** Band colours, same as lib/ui/band_style.dart borders. Never green. */
+    private const val STOP_COLOR = 0xFFB34700.toInt()
+    private const val CHECK_COLOR = 0xFF8A6100.toInt()
+    private val VIBRATE = longArrayOf(0, 400, 200, 400)
 
     private fun nm(ctx: Context) =
         ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -38,10 +50,24 @@ object MessageCheckNotifications {
                 description = "Shows when message checks are on or paused."
                 setShowBadge(false)
             })
+        nm.deleteNotificationChannel(OLD_ALERT_CHANNEL)
         nm.createNotificationChannel(
             NotificationChannel(ALERT_CHANNEL, "Scam warnings",
                 NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Warns you when a message looks like a scam."
+                description = "Pops up when a message looks like a scam."
+                enableVibration(true)
+                vibrationPattern = VIBRATE
+                enableLights(true)
+                lightColor = STOP_COLOR
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            })
+        nm.createNotificationChannel(
+            NotificationChannel(UNREADABLE_CHANNEL, "Messages Pausentry couldn't read",
+                NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "A gentle reminder when an app hides a message, so Pausentry can't check it."
+                setSound(null, null)
+                enableVibration(false)
+                setShowBadge(false)
             })
     }
 
@@ -55,7 +81,7 @@ object MessageCheckNotifications {
         ensureChannels(ctx)
         val paused = prefs.paused
         val b = Notification.Builder(ctx, STATUS_CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.ic_stat_pausentry)
             .setContentTitle(if (paused) "Message checks are paused" else "Message checks are on")
             .setContentText(
                 if (paused) "Pausentry is not checking your messages."
@@ -72,30 +98,92 @@ object MessageCheckNotifications {
         nm(ctx).notify(STATUS_ID, b.build())
     }
 
+    /**
+     * The scam warning. Heads-up (pops up over the top of the screen, like a
+     * message does; this is Android's own notification, not an overlay),
+     * vibrates, and says why and what to do right in the notification.
+     * It NEVER contains the message text, so it's fine on the lock screen.
+     */
     fun postAlert(ctx: Context, match: DemoRules.Match, appLabel: String, requestCode: Int) {
         ensureChannels(ctx)
         val stop = match.band == "STOP" || match.band == "PROTECT"
-        val title = if (stop) "STOP. A message looks like a scam" else "CHECK this message first"
-        val intent = Intent(ctx, MainActivity::class.java).apply {
+        val title = if (stop) "STOP. This $appLabel message looks like a scam"
+            else "CHECK this $appLabel message before you reply"
+        val why = match.plain.ifEmpty { "It has signs that scammers use." }
+        val todo = match.action.ifEmpty { "Don't reply, tap links or pay yet. Check it yourself first." }
+        val id = 20_000 + (requestCode and 0xffff)
+
+        fun open(code: Int, acted: Boolean): PendingIntent {
+            val intent = Intent(ctx, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                putExtra(EXTRA_OPEN, OPEN_ALERT)
+                putExtra(EXTRA_RULE_IDS, match.ruleIds.toTypedArray())
+                putExtra(EXTRA_BAND, match.band)
+                putExtra(EXTRA_APP_LABEL, appLabel)
+                putExtra(EXTRA_ACTED, acted)
+                putExtra(EXTRA_NOTIFICATION_ID, id)
+            }
+            return PendingIntent.getActivity(ctx, code, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        }
+
+        val n = Notification.Builder(ctx, ALERT_CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_pausentry)
+            .setColor(if (stop) STOP_COLOR else CHECK_COLOR)
+            .setContentTitle(title)
+            .setContentText(todo)
+            .setStyle(Notification.BigTextStyle()
+                .setBigContentTitle(title)
+                .bigText("$why\n\nWhat to do: $todo")
+                .setSummaryText("Pausentry · trial check"))
+            .setSubText("Pausentry · trial check")
+            .setCategory(Notification.CATEGORY_RECOMMENDATION)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setShowWhen(true)
+            .setAutoCancel(true)
+            .setContentIntent(open(10_000 + (requestCode and 0xffff), acted = false))
+            .addAction(Notification.Action.Builder(null, "See why",
+                open(30_000 + (requestCode and 0xffff), acted = false)).build())
+            .addAction(Notification.Action.Builder(null, "I already replied or paid",
+                open(40_000 + (requestCode and 0xffff), acted = true)).build())
+            .build()
+        nm(ctx).notify(id, n)
+    }
+
+    /**
+     * When an app hides the message (or only says "sent a photo"), we can't
+     * check it. Instead of silence: a quiet reminder that opens the paste
+     * check. Rate-limited by the caller. No verdict is implied.
+     */
+    fun postUnreadable(ctx: Context, appLabel: String, requestCode: Int) {
+        ensureChannels(ctx)
+        val i = Intent(ctx, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            putExtra(EXTRA_OPEN, OPEN_ALERT)
-            putExtra(EXTRA_RULE_IDS, match.ruleIds.toTypedArray())
-            putExtra(EXTRA_BAND, match.band)
+            putExtra(EXTRA_OPEN, OPEN_PASTE)
             putExtra(EXTRA_APP_LABEL, appLabel)
         }
-        val pi = PendingIntent.getActivity(ctx, 10_000 + requestCode, intent,
+        val pi = PendingIntent.getActivity(ctx, 50_000 + (requestCode and 0xffff), i,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val n = Notification.Builder(ctx, ALERT_CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_dialog_alert)
-            .setContentTitle(title)
-            .setContentText("A new message in $appLabel. Tap to see why. (Simulated check)")
+        val text = "$appLabel didn't show the words, so Pausentry couldn't check it. " +
+            "If it asks for money, a code or your login, copy it into Pausentry first."
+        val n = Notification.Builder(ctx, UNREADABLE_CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_pausentry)
+            .setColor(0xFF555555.toInt())
+            .setContentTitle("New $appLabel message: check before you reply")
+            .setContentText(text)
+            .setStyle(Notification.BigTextStyle().bigText(text))
+            .setSubText("Pausentry · trial check")
             .setCategory(Notification.CATEGORY_RECOMMENDATION)
-            .setVisibility(Notification.VISIBILITY_PRIVATE)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setOnlyAlertOnce(true)
             .setAutoCancel(true)
             .setContentIntent(pi)
+            .addAction(Notification.Action.Builder(null, "Check it", pi).build())
             .build()
-        nm(ctx).notify(20_000 + (requestCode and 0xffff), n)
+        nm(ctx).notify(UNREADABLE_ID_BASE + (requestCode and 0xff), n)
     }
+
+    fun cancel(ctx: Context, id: Int) = nm(ctx).cancel(id)
 
     private fun openApp(ctx: Context, open: String, code: Int): PendingIntent {
         val i = Intent(ctx, MainActivity::class.java).apply {

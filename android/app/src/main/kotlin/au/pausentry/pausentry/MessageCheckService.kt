@@ -23,6 +23,9 @@ class MessageCheckService : NotificationListenerService() {
     /** Recently alerted notification keys, in memory only, to avoid repeats. */
     private val recent = LinkedHashSet<Int>()
 
+    /** When we last nudged about an unreadable message, per app (memory only). */
+    private val lastNudge = HashMap<String, Long>()
+
     override fun onListenerConnected() {
         instance = this
         val prefs = MessageCheckPrefs(this)
@@ -44,21 +47,38 @@ class MessageCheckService : NotificationListenerService() {
         if (sbn.packageName !in prefs.apps && !isDebugTestSource(sbn.packageName)) return
         val n = sbn.notification ?: return
         if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
+        // Ongoing ones (calls, uploads, "chat heads active") aren't messages.
+        if (n.flags and Notification.FLAG_ONGOING_EVENT != 0) return
 
-        // Local variable only. Never stored, logged or sent anywhere.
-        val text = messageText(n) ?: return
-        val match = try {
-            DemoRules.load(this).match(text)
+        val label = MessageCheckPrefs.KNOWN_APPS[sbn.packageName]
+            ?: if (sbn.packageName == "com.android.shell") "a test message" else "a messaging app"
+        val rules = try {
+            DemoRules.load(this)
         } catch (_: Exception) {
-            null
-        } ?: return
+            return
+        }
+
+        // Local variables only. Never stored, logged or sent anywhere.
+        val parts = messageParts(n)
+        if (parts.isNotEmpty() && parts.all { rules.isTooShort(it) && !rules.isUnreadable(it) }) return
+        if (parts.isEmpty() || parts.all { rules.isUnreadable(it) }) {
+            // The app hid the message (or it's only a photo, or Android hid
+            // a code). We can't check it, so nudge gently instead of staying
+            // silent, at most once per app per quiet period.
+            val now = System.currentTimeMillis()
+            val last = lastNudge[sbn.packageName] ?: 0L
+            if (now - last >= NUDGE_GAP_MS) {
+                lastNudge[sbn.packageName] = now
+                MessageCheckNotifications.postUnreadable(this, label, sbn.packageName.hashCode())
+            }
+            return
+        }
+        val match = rules.match(parts.joinToString("\n")) ?: return
 
         val dedupe = (sbn.key + match.ruleIds.joinToString()).hashCode()
         if (!recent.add(dedupe)) return
         if (recent.size > 50) recent.remove(recent.first())
 
-        val label = MessageCheckPrefs.KNOWN_APPS[sbn.packageName]
-            ?: if (sbn.packageName == "com.android.shell") "a test message" else "a messaging app"
         MessageCheckNotifications.postAlert(this, match, label, dedupe)
     }
 
@@ -79,6 +99,21 @@ class MessageCheckService : NotificationListenerService() {
 
     companion object {
         @Volatile var instance: MessageCheckService? = null
+
+        /** Quiet period between "couldn't read" nudges for the same app. */
+        const val NUDGE_GAP_MS = 15 * 60 * 1000L
+
+        /** The distinct pieces of message text a notification shows. */
+        fun messageParts(n: Notification): List<String> {
+            val ex = n.extras ?: return emptyList()
+            val parts = LinkedHashSet<String>()
+            fun add(c: CharSequence?) { c?.toString()?.trim()?.takeIf { it.isNotEmpty() }?.let(parts::add) }
+            add(ex.getCharSequence(Notification.EXTRA_TEXT))
+            add(ex.getCharSequence(Notification.EXTRA_BIG_TEXT))
+            ex.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.forEach(::add)
+            messages(ex)?.forEach { m -> add((m as? Bundle)?.getCharSequence("text")) }
+            return parts.toList()
+        }
 
         /** The message text a notification shows (body, big text, conversation). */
         fun messageText(n: Notification): String? {

@@ -150,7 +150,12 @@ class MainActivity : FlutterActivity() {
             "ruleIds" to i.getStringArrayExtra(MessageCheckNotifications.EXTRA_RULE_IDS)?.toList(),
             "band" to i.getStringExtra(MessageCheckNotifications.EXTRA_BAND),
             "appLabel" to i.getStringExtra(MessageCheckNotifications.EXTRA_APP_LABEL),
-        )
+            "acted" to i.getBooleanExtra(MessageCheckNotifications.EXTRA_ACTED, false),
+        ).also {
+            // Tapping a button doesn't auto-dismiss, so clear the warning here.
+            val id = i.getIntExtra(MessageCheckNotifications.EXTRA_NOTIFICATION_ID, -1)
+            if (id >= 0) MessageCheckNotifications.cancel(this, id)
+        }
     }
 
     companion object {

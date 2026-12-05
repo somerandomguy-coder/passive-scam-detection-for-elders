@@ -7,6 +7,7 @@ import 'ui/message_checks/message_checks_api.dart';
 import 'ui/message_checks/message_checks_controller.dart';
 import 'ui/message_checks/message_checks_screen.dart';
 import 'ui/message_checks/simulated_verdict_screen.dart';
+import 'ui/paste_check_screen.dart';
 
 // M0 skeleton. Builder C replaces this with lib/ui/* screens.
 void main() => runApp(const PausentryApp());
@@ -39,8 +40,9 @@ class _SkeletonHome extends StatefulWidget {
 
 class _SkeletonHomeState extends State<_SkeletonHome> {
   /// The real deterministic engine for the demo screen (loads bundled data).
-  late final Future<PausentryEngine> _demoEngine =
-      PausentryEngine.load(rootBundle.loadString);
+  late final Future<PausentryEngine> _demoEngine = PausentryEngine.load(
+    rootBundle.loadString,
+  );
 
   /// Message checks (trial, Android only).
   final _checks = MessageChecksController(MethodChannelMessageChecksApi());
@@ -60,16 +62,33 @@ class _SkeletonHomeState extends State<_SkeletonHome> {
     if (nav == null) return;
     if (p.isAlert) {
       final rules = DemoRuleBook.fromJson(
-          await rootBundle.loadString(DemoRuleBook.asset));
-      nav.push(MaterialPageRoute(
-          builder: (_) => SimulatedVerdictScreen(payload: p, rules: rules)));
+        await rootBundle.loadString(DemoRuleBook.asset),
+      );
+      nav.push(
+        MaterialPageRoute(
+          builder: (_) => SimulatedVerdictScreen(
+            payload: p,
+            rules: rules,
+            onCheckFully: () => _openPaste(p.appLabel),
+          ),
+        ),
+      );
+    } else if (p.isPaste) {
+      _openPaste(p.appLabel);
     } else {
       _openChecks();
     }
   }
 
-  void _openChecks() => _navigator.currentState?.push(MaterialPageRoute(
-      builder: (_) => MessageChecksScreen(controller: _checks)));
+  void _openPaste([String? fromApp]) => _navigator.currentState?.push(
+    MaterialPageRoute(
+      builder: (_) => PasteCheckScreen(engine: _demoEngine, fromApp: fromApp),
+    ),
+  );
+
+  void _openChecks() => _navigator.currentState?.push(
+    MaterialPageRoute(builder: (_) => MessageChecksScreen(controller: _checks)),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -80,7 +99,9 @@ class _SkeletonHomeState extends State<_SkeletonHome> {
         children: [
           // Always-visible state when message checks are on or paused.
           MessageChecksStatusCard(
-              controller: _checks, onOpenSettings: _openChecks),
+            controller: _checks,
+            onOpenSettings: _openChecks,
+          ),
           ListenableBuilder(
             listenable: _checks,
             builder: (_, _) => _checks.status.enabled
@@ -88,11 +109,26 @@ class _SkeletonHomeState extends State<_SkeletonHome> {
                 : const SizedBox.shrink(),
           ),
           FilledButton(
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => DemoCheckScreen(engine: _demoEngine))),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => DemoCheckScreen(engine: _demoEngine),
+              ),
+            ),
             child: const Padding(
               padding: EdgeInsets.all(16),
               child: Text('Try a demo message', style: TextStyle(fontSize: 22)),
+            ),
+          ),
+          const SizedBox(height: 16),
+          OutlinedButton(
+            onPressed: _openPaste,
+            child: const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text(
+                'Check a message you got',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 22),
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -104,9 +140,11 @@ class _SkeletonHomeState extends State<_SkeletonHome> {
                     onPressed: _openChecks,
                     child: const Padding(
                       padding: EdgeInsets.all(16),
-                      child: Text('Turn on message checks (trial)',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 22)),
+                      child: Text(
+                        'Turn on message checks (trial)',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 22),
+                      ),
                     ),
                   ),
           ),
@@ -116,8 +154,11 @@ class _SkeletonHomeState extends State<_SkeletonHome> {
             onPressed: null,
             child: Padding(
               padding: EdgeInsets.all(16),
-              child: Text('Check a phone call (coming soon)',
-                  textAlign: TextAlign.center, style: TextStyle(fontSize: 20)),
+              child: Text(
+                'Check a phone call (coming soon)',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 20),
+              ),
             ),
           ),
         ],

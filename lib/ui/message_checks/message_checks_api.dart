@@ -51,19 +51,26 @@ class MessageCheckStatus {
 /// What a tapped Pausentry notification asks the app to open.
 /// Only rule ids, band and the app's name: the message text is never sent.
 class OpenPayload {
-  final String open; // "alert" or "message_checks"
+  final String open; // "alert", "paste" or "message_checks"
   final List<String> ruleIds;
   final String? band;
   final String? appLabel;
+
+  /// The user tapped "I already replied or paid" on the warning.
+  final bool acted;
 
   const OpenPayload({
     required this.open,
     this.ruleIds = const [],
     this.band,
     this.appLabel,
+    this.acted = false,
   });
 
   bool get isAlert => open == 'alert' && ruleIds.isNotEmpty;
+
+  /// From a "couldn't read this message" reminder: open the paste check.
+  bool get isPaste => open == 'paste';
 
   /// Reads only the known keys; anything else (e.g. a stray "text") is ignored.
   static OpenPayload? fromMap(Object? raw) {
@@ -80,6 +87,7 @@ class OpenPayload {
       ],
       band: raw['band'] is String ? raw['band'] as String : null,
       appLabel: raw['appLabel'] is String ? raw['appLabel'] as String : null,
+      acted: raw['acted'] == true,
     );
   }
 }

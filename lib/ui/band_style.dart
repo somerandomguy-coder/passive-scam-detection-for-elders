@@ -23,8 +23,6 @@ class BandStyle {
 
   /// For wire names from data files ("STOP", "CHECK", …). Unknown → CHECK,
   /// never lower.
-  static Band bandFromWire(String? wire) => Band.values.firstWhere(
-        (b) => b.wire == wire,
-        orElse: () => Band.check,
-      );
+  static Band bandFromWire(String? wire) =>
+      Band.values.firstWhere((b) => b.wire == wire, orElse: () => Band.check);
 }
