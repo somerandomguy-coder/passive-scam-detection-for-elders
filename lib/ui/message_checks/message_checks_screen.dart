@@ -256,7 +256,8 @@ class _PocBanner extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
     ),
     child: const Text(
-      'TRIAL FEATURE: uses simple demo rules. Results are simulated.',
+      'TRIAL FEATURE: messages are checked on this phone by the same rules as '
+      '"Check a message". Messages are never saved.',
       style: TextStyle(fontSize: 18, color: _ink),
     ),
   );

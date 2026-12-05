@@ -162,6 +162,7 @@ is Pausentry's strongest privacy promise; use cloud only if on-device quality fa
 | **Legal review**: misleading-conduct risk of a "no strong signs" result (ACL s18), privacy notice (APP 5), and that the call features involve no interception | Advice received and reflected in the copy |
 | Accessibility audit: TalkBack, 200% text, contrast, 56 dp targets | Checklist passes on two phones |
 | Release build: signing, size (split per ABI, shrink), crash reporting **without** message content | Release APK installs and passes the eval on-device |
+| App identity: a Pausentry launcher and notification icon (the launcher still uses Flutter's default), app name and store listing | No Flutter placeholder assets remain |
 | Masked, hash-chained audit log (rules and model version per verdict, no content) | Matches docs/01 §7 |
 | Small pilot with older users and their families | Plan and consent forms approved |
 

@@ -15,13 +15,13 @@ and tells them, in plain English, how likely it is to be a scam and the one thin
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/home.png" width="200" alt="Home screen: Check a message, Check a phone call">
+  <img src="docs/screenshots/home.png" width="200" alt="Home screen: message checks are on, with Check a message and Check a phone call">
   &nbsp;
-  <img src="docs/screenshots/message-stop.png" width="200" alt="A pasted bank message checked: STOP, with three reasons and one next step">
+  <img src="docs/screenshots/message-stop.png" width="200" alt="A bank message shared into Pausentry: STOP, with three reasons and one next step">
   &nbsp;
   <img src="docs/screenshots/alert-fullscreen.png" width="200" alt="A full-screen STOP warning over the lock screen for a new message">
   &nbsp;
-  <img src="docs/screenshots/protect.png" width="200" alt="Already replied or paid: numbered steps to protect yourself">
+  <img src="docs/screenshots/call-check.png" width="200" alt="Check a phone call: the Pause Script, then describe the call by voice">
 </p>
 
 ---

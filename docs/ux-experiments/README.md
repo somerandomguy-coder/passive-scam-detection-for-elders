@@ -21,7 +21,7 @@ dead simple.
 - No "display over other apps", no accessibility service, no call audio.
 - No message content is stored. (zero-ui stores four daily counts only.)
 
-## Tried on a real phone (Samsung Galaxy A26, Android 16)
+## Tried on a real phone (Samsung Galaxy A26, Android 17)
 | Branch | Result |
 |---|---|
 | takeover | ✅ Locked phone woke to the full-screen STOP; breath ring, then three choices; *I already replied or paid* → PROTECT steps; Back → lock screen. One bug found and fixed: the screen timed out mid-pause (commit `0b747af`) |
