@@ -192,11 +192,12 @@ class PausentryEngine {
       ));
     }
     if (actions.isEmpty) {
+      // No strong signs: a gentle "still check before paying" step.
       actions.add(RecommendedAction(
-        code: 'CONTACT_OFFICIAL',
+        code: 'STILL_CHECK',
         priority: 1,
-        plain: templates?.action('CONTACT_OFFICIAL') ??
-            'Before you pay, check with them using a number you find yourself.',
+        plain: templates?.action('STILL_CHECK') ??
+            'If it later asks for money or a code, check with them first.',
       ));
     }
 

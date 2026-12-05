@@ -55,6 +55,8 @@ actions:
     generic: "If you feel upset, you can call Lifeline. They are there day and night."
   CHANGE_PASSWORD:
     generic: "Change your password now. Use a new one you haven't used anywhere else."
+  STILL_CHECK:
+    generic: "If it later asks for money, a code or your details, check with them first using a number you already know."
   REMOVE_REMOTE_APP:
     generic: "Turn off the device's internet, then ask someone you trust to help remove the app they asked you to install."
 

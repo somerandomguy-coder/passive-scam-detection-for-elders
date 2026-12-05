@@ -1,0 +1,29 @@
+{
+  "note": "Made-up example messages for the demo screen. Not real messages. Any link is shown to the user as [link]; the engine still sees it so fact checks can run. Use invented domains only.",
+  "examples": [
+    {
+      "id": "bank_login",
+      "label": "Bank login",
+      "sender": "ANZ Alerts",
+      "text": "ANZ: We noticed a sign-in from a new device. Reply with your login ID and password within 30 minutes or your account will be closed."
+    },
+    {
+      "id": "toll_link",
+      "label": "Unpaid toll",
+      "sender": "Linkt",
+      "text": "Linkt: Your toll account has an unpaid balance. Pay within 24 hours to avoid a late fee: https://linkt-au-pay.help/pay"
+    },
+    {
+      "id": "hi_mum",
+      "label": "\"Hi Mum\"",
+      "sender": "Unknown number",
+      "text": "Hi Mum, I dropped my phone and this is my new number. Can you help me pay a bill today? I'll pay you back tomorrow."
+    },
+    {
+      "id": "lunch",
+      "label": "Lunch plans",
+      "sender": "Sam",
+      "text": "Hi Nan, are we still on for lunch on Sunday at 12? Love, Sam"
+    }
+  ]
+}
