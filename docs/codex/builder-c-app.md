@@ -1,4 +1,4 @@
-# Builder C: App & Elder UX (Codex prompts)
+# Builder C: App & Elder UX (Codex prompts), assigned to **karlie** (macOS)
 
 You own: `lib/main.dart`, `lib/ui/**`, `android/` + `ios/` config, `pubspec.yaml` dependency coordination, and the demo.
 You don't own: `lib/engine/**` or `lib/chat/**` (call their public APIs only). If you need an API change, ask A/B.

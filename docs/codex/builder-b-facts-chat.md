@@ -1,4 +1,4 @@
-# Builder B: Facts + Chat (Codex prompts)
+# Builder B: Facts + Chat (Codex prompts), assigned to **nam** (Linux)
 
 You own: `lib/engine/facts/**`, `lib/chat/**`, `assets/data/{directory,brands,feeds,templates}/`, `tool/refresh_feeds.dart`, `test/chat/`, and facts tests under `test/engine/facts/`.
 You don't own: the other `lib/engine/*.dart` files, `lib/ui/**`, rules or lexicons.

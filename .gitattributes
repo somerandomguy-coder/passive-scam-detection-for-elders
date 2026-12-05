@@ -1,0 +1,7 @@
+# Keep line endings consistent across Linux / macOS / Windows teammates.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.png binary
+*.jpg binary
+*.jar binary

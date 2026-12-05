@@ -128,7 +128,7 @@ class PausentryEngine      { Future<Verdict> check(CheckInput input); }
 
 ## 4. Team split (3 builders)
 
-### Builder A: Detection Engine ("the brain")
+### Builder A: Detection Engine ("the brain"), **viet**
 Owns: `lib/engine/{normalise,redact,extract,rules,score,recommend,call_tree,engine}.dart`, `assets/data/{rules,lexicons,call_questions.yaml}`, `eval/`, `tool/eval.dart`, `test/engine/` (except facts).
 Deliverables:
 1. Normalise (NFKC, zero-width strip, de-leet), redact (account/BSB/card with Luhn/Medicare/phone/name/address), extract indicators.
@@ -138,7 +138,7 @@ Deliverables:
 5. Call question tree: `call_questions.yaml` + `call_tree.dart` (next question given answers; stops on an invariant; "Not sure" counts as yes).
 6. Eval set: 100 scam + 50 legit texts and 30 call scenarios, with `dart run tool/eval.dart` printing the **false-low-risk rate** (must be ~0) and the false-alarm rate.
 
-### Builder B: Facts + Chat ("the ground truth and the voice")
+### Builder B: Facts + Chat ("the ground truth and the voice"), **nam**
 Owns: `lib/engine/facts/`, `lib/chat/`, `assets/data/{directory,brands,feeds,templates}`, `tool/refresh_feeds.dart`, `test/chat/`, facts tests.
 Deliverables:
 1. Official-Channel Directory: ~20 AU organisations, each **verified against the official website** with `verified_at` and `source`. `never_does` entries auto-generate invariant rules (coordinate with A).
@@ -148,7 +148,7 @@ Deliverables:
 5. Chat: `OllamaChatModel` (streaming), `TemplateChatModel` (fallback), prompt builder ([deep-dive §6.2](02-engine-deep-dive.md)), output guard ([deep-dive §6.3](02-engine-deep-dive.md)).
 6. Benchmark 2–3 small Ollama models (1–4B, 4-bit) on 20 follow-up questions. Pick one and record the result in `docs/04-model-choice.md`.
 
-### Builder C: App & Elder UX ("the face")
+### Builder C: App & Elder UX ("the face"), **karlie**
 Owns: `lib/main.dart`, `lib/ui/`, `pubspec.yaml` (coordinate deps), Android config, and the demo.
 Deliverables:
 1. Home: two giant buttons, **"Check a message"** and **"Check a phone call"**.

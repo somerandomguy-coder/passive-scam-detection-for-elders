@@ -1,4 +1,4 @@
-# Builder A: Detection Engine (Codex prompts)
+# Builder A: Detection Engine (Codex prompts), assigned to **viet** (Windows)
 
 You own: `lib/engine/{normalise,redact,extract,rules,score,recommend,call_tree,engine}.dart`, `assets/data/{rules/,lexicons/,call_questions.yaml}`, `eval/`, `tool/eval.dart`, and `test/engine/` (except facts tests).
 You don't own: `lib/engine/facts/**`, `lib/chat/**`, `lib/ui/**`, `assets/data/{directory,brands,feeds,templates}`.

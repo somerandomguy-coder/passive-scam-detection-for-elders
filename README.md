@@ -18,11 +18,13 @@ A Flutter app (Android first) that helps older Australians check a suspicious **
 | [`schema/verdict.schema.json`](schema/verdict.schema.json) | The open "second-opinion verdict" format |
 
 ## Team
-| Builder | Area | Prompt |
-|---|---|---|
-| A | Detection engine: rules, redaction, scoring, call question tree, eval | [`docs/codex/builder-a-engine.md`](docs/codex/builder-a-engine.md) |
-| B | Facts + chat: directory, lookalikes, feeds, RDAP, templates, local LLM + guard | [`docs/codex/builder-b-facts-chat.md`](docs/codex/builder-b-facts-chat.md) |
-| C | App & elder UX: screens, share sheet, call flow, voice, verdict card, chat UI | [`docs/codex/builder-c-app.md`](docs/codex/builder-c-app.md) |
+| Builder | Who (machine) | Area | Branch prefix | Prompt |
+|---|---|---|---|---|
+| A | **viet** (Windows) | Detection engine: rules, redaction, scoring, call question tree, eval | `a/` | [`docs/codex/builder-a-engine.md`](docs/codex/builder-a-engine.md) |
+| B | **nam** (Linux) | Facts + chat: directory, lookalikes, feeds, RDAP, templates, local LLM + guard | `b/` | [`docs/codex/builder-b-facts-chat.md`](docs/codex/builder-b-facts-chat.md) |
+| C | **karlie** (macOS) | App & elder UX: screens, share sheet, call flow, voice, verdict card, chat UI | `c/` | [`docs/codex/builder-c-app.md`](docs/codex/builder-c-app.md) |
+
+**Just cloned?** Follow [`docs/00-getting-started.md`](docs/00-getting-started.md). It has a 30-minute checklist for each of you.
 
 ## Quick start
 ```bash

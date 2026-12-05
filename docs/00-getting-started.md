@@ -4,6 +4,40 @@ Every builder follows this page from top to bottom. Each step has a **prompt you
 
 > Rule of thumb: **one task per AI session, one branch per task, one PR per task.**
 
+## Who's doing what
+
+| Person | Machine | Builder | Owns | Tasks file | Needs a phone? | Needs Ollama? |
+|---|---|---|---|---|---|---|
+| **viet** | Windows | **A: Engine** | `lib/engine/*.dart` (not `facts/`), rules, lexicons, call questions, eval | [`codex/builder-a-engine.md`](codex/builder-a-engine.md) | No. Engine work is all `flutter test` / `dart run` | No |
+| **nam** | Linux | **B: Facts + Chat** | `lib/engine/facts/`, `lib/chat/`, directory, feeds, templates | [`codex/builder-b-facts-chat.md`](codex/builder-b-facts-chat.md) | Later, for chat testing | **Yes** (runs the demo LLM) |
+| **karlie** | macOS | **C: App & UX** | `lib/main.dart`, `lib/ui/`, `android/`, `ios/`, `pubspec.yaml` deps | [`codex/builder-c-app.md`](codex/builder-c-app.md) | **Yes**, from the first hour | Only for the chat screen (C5) |
+
+Branch names: `a/…` for viet, `b/…` for nam, `c/…` for karlie (e.g. `b/b1-directory`).
+
+## Your first 30 minutes after `git clone`
+
+**Everyone**
+1. Clone (Step 1 below) and open your AI tool in the repo folder.
+2. Paste the **Step 2** prompt. Get `flutter analyze` clean and `flutter test` green (3 tests).
+3. Read `AGENTS.md` (5 min). It has the rules your AI must follow.
+4. Open your tasks file, create your first branch, and paste your **Task 1** with the Step 5a prompt.
+
+**viet (Windows, A)**
+- You can skip the phone and Ollama for now. Your work is pure Dart, checked with `flutter test` and `dart run tool/eval.dart`.
+- Start with **A1** (normalise / redact / extract). A1 → A2 → A3 unblocks the real verdicts for everyone, so you're on the critical path.
+- Windows tips: use PowerShell or Git Bash; let `flutter doctor` guide the Android SDK install through Android Studio. Line endings are handled by `.gitattributes`, so don't change `core.autocrlf` settings mid-project.
+
+**nam (Linux, B)**
+- Start with **B1** (directory + brand tokens). Viet's rules and karlie's "Call {entity}" button both depend on it.
+- Set up Ollama (Step 4) early and pick the demo model, since you'll be the one running it during the demo.
+- Coordinate with viet on the shape of the generated invariant rules (B1 step 3).
+
+**karlie (macOS, C)**
+- Connect an Android phone (Step 3) first. Android is the demo platform.
+- Start with **C1** (theme + home), then C2/C3 against the **stub engine**. It already returns a verdict, so you don't need to wait for A or B.
+- On a Mac you can *also* run on an iPhone (needs Xcode + an Apple ID for signing). It's nice to have, but stay on Android until the demo flow works there. The share-sheet target (C2) is Android-only for now.
+- You own `pubspec.yaml` dependency coordination: when viet or nam add a package, they mention it in their PR and you double-check for conflicts.
+
 ---
 
 ## Step 1: Get the code (you do this, 1 min)
