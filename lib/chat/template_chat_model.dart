@@ -1,4 +1,4 @@
-// Pure Dart: do not import package:flutter here. Owner: Builder B (nam).
+// Pure Dart: do not import package:flutter here.
 //
 // The no-LLM chat. Always available, works offline, and is the fallback when
 // the LLM is off or its answer fails the output guard (AGENTS.md rule 9).

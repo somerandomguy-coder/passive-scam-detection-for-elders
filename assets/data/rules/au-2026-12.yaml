@@ -1,4 +1,4 @@
-# Pausentry rules, AU, December 2026. Owner: Builder A. Format: docs/02 §2.2.
+# Pausentry rules, AU, December 2026. Format: docs/02 §2.2.
 #
 # Types (docs/02 §2.1):
 #   invariant  something no real organisation does. Sets a floor. Never offset.
@@ -14,10 +14,10 @@
 #   q_threat q_family_emergency q_claimed_bank q_claimed_gov q_claimed_telco
 #   q_claimed_tech q_stay_on_line q_already_acted
 #
-# action: codes match Builder B's templates/en-AU.yaml `actions:` keys; tactic:
+# action: codes match the templates/en-AU.yaml `actions:` keys; tactic:
 # names match its `teach_back:` keys where one fits.
 #
-# Builder B's directory adds INV_DIR_<ENTITY>_<NEVER_DOES> rules at load time
+# the directory (facts/directory.dart) adds INV_DIR_<ENTITY>_<NEVER_DOES> rules at load time
 # (RuleSet.fromYaml extraRules).
 
 version: au-2026-12

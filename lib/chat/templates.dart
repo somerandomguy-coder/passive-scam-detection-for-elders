@@ -1,4 +1,4 @@
-// Pure Dart: do not import package:flutter here. Owner: Builder B (nam).
+// Pure Dart: do not import package:flutter here.
 //
 // Loads assets/data/templates/en-AU.yaml: the app's plain-English voice when
 // the LLM is off, and the fallback when the LLM's answer fails the guard.

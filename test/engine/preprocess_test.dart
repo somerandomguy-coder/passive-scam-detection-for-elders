@@ -206,7 +206,7 @@ void main() {
       expect(extract('lunch tomorrow?').claimedBrand, isNull);
     });
 
-    test('brand_tokens.json from Builder B is merged with built-ins', () {
+    test('brand_tokens.json is merged with built-ins', () {
       final aliases = parseBrandTokens(
         '{"tokens":{"vodafone":["vodafone"],"commbank":["commbank"]}}',
       );

@@ -1,4 +1,4 @@
-// Pure Dart: do not import package:flutter here. Owner: Builder B (nam).
+// Pure Dart: do not import package:flutter here.
 //
 // Builds the grounded prompt from docs/02-engine-deep-dive.md §6.2.
 // The model only ever sees the DECIDED verdict: band, plain reasons and the
@@ -12,8 +12,9 @@ typedef PromptMessage = ({String role, String content});
 class PromptBuilder {
   /// Redacts personal details the user types into the chat before the text
   /// is sent anywhere (AGENTS.md rule 4).
-  // DECISION: until Builder A's redactor lands, [basicRedact] is used. Pass
-  // A's redactor in here when it exists.
+  // DECISION: defaults to [basicRedact]. When the chat is wired into the app,
+  // pass the engine's full redactor (lib/engine/redact.dart) here
+  // (docs/04-roadmap.md, phase 2).
   final String Function(String) redact;
   final int historyTurns;
 
@@ -60,7 +61,8 @@ class PromptBuilder {
 
     return '''
 You are Pausentry, a calm helper for older Australians. You explain a scam check that has ALREADY been decided. Rules:
-- Use only the FACTS below. Never change the verdict. Never say "safe".
+- Use only the FACTS below. Never change the verdict.
+- Never use the word "safe" in any form, not even "not safe", "safer" or "unsafe". Say "risky" or "a warning sign" instead.
 - Short sentences. Under 60 words. One idea at a time. No jargon.
 - Only mention phone numbers or apps listed in ACTIONS. Never write a web address.
 - Never blame the user. If they already acted, reassure them: this happens to many careful people.

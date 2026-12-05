@@ -1,4 +1,4 @@
-# Pausentry plain-English templates (en-AU). Owner: Builder B (nam).
+# Pausentry plain-English templates (en-AU).
 #
 # This is the app's voice when the LLM is off, and the fallback when the
 # LLM's answer fails the output guard. Every line must make sense on its own.

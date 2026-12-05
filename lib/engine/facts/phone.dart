@@ -1,4 +1,4 @@
-// Pure Dart: do not import package:flutter here. Owner: Builder B (nam).
+// Pure Dart: do not import package:flutter here.
 //
 // Light phone-number parsing (no libphonenumber dependency): country from the
 // calling code, and Australian number types. Good enough for "is this an
@@ -161,7 +161,7 @@ class PhoneChecker implements FactChecker {
       checkSync(indicators);
 
   // DECISION: Indicators has no separate caller-number field, so for calls
-  // we read Indicators.senderRaw (Builder A copies CheckInput.callerNumber
+  // we read Indicators.senderRaw (extract.dart copies CheckInput.callerNumber
   // into it). See docs/contracts/fact-checkers.md.
   List<FactHit> checkSync(Indicators ind) {
     final claimed = ind.claimedBrand;
@@ -178,7 +178,7 @@ class PhoneChecker implements FactChecker {
       hits.add(FactHit(
         id: 'F_FOREIGN_SENDER_FOR_AU_BRAND',
         points: 3,
-        // Same signal as Builder A's H_FOREIGN_SENDER_AU rule. Replacing it
+        // Same signal as the H_FOREIGN_SENDER_AU rule. Replacing it
         // (equal points) keeps the total the same if both fire.
         offsets: const ['H_FOREIGN_SENDER_AU'],
         plain: copy.get('F_FOREIGN_SENDER_FOR_AU_BRAND', {'name': entity.displayName}),

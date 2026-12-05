@@ -1,4 +1,4 @@
-// Pure Dart: do not import package:flutter here. Owner: Builder B (nam).
+// Pure Dart: do not import package:flutter here.
 //
 // The plain sentences fact checks put on the verdict card.
 // DECISION: kept here as defaults so the engine works before Task B3 lands.

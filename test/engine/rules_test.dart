@@ -597,7 +597,7 @@ void main() {
       expect(hit.type, RuleType.heuristic);
     });
 
-    test("accepts Builder B's generated directory rules", () {
+    test("accepts the directory's generated rules", () {
       final r = loadRules(
         extra: [
           {

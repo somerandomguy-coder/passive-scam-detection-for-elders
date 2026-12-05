@@ -1,4 +1,4 @@
-// Pure Dart: do not import package:flutter here. Owner: Builder B (nam).
+// Pure Dart: do not import package:flutter here.
 //
 // One place to build the Tier-2 fact checker. The app loads the asset text
 // (rootBundle.loadString) and passes the strings in, so this file stays pure

@@ -1,4 +1,4 @@
-// Pure Dart: do not import package:flutter here. Owner: Builder B (nam).
+// Pure Dart: do not import package:flutter here.
 //
 // Official-Channel Directory: the verified list of real contact details for
 // Australian organisations. It is the ONLY source of phone numbers / URLs the
@@ -82,7 +82,7 @@ class DirectoryEntity {
 }
 
 /// How each `never_does` item becomes a rule condition. Shape agreed with
-/// Builder A's rule engine; see docs/contracts/directory-rules.md.
+/// the rule engine (rules.dart); see docs/contracts/directory-rules.md.
 class _NeverDoesSpec {
   final List<Map<String, dynamic>> conditions;
   final List<String> modality;
@@ -310,7 +310,7 @@ class OfficialDirectory {
 
   /// Brand-specific invariant rules: "entity X + ask Y" → floor STOP.
   /// Returned in the same map shape as rules in assets/data/rules/*.yaml so
-  /// Builder A's RuleSet can append them. See docs/contracts/directory-rules.md.
+  /// RuleSet can append them. See docs/contracts/directory-rules.md.
   List<Map<String, dynamic>> generatedInvariantRules() {
     final rules = <Map<String, dynamic>>[];
     for (final e in entities) {

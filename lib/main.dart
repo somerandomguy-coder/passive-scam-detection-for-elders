@@ -12,7 +12,8 @@ import 'ui/message_checks/message_checks_screen.dart';
 import 'ui/message_checks/simulated_verdict_screen.dart';
 import 'ui/paste_check_screen.dart';
 
-// M0 skeleton. Builder C replaces this with lib/ui/* screens.
+// Pausentry app entry point: the home screen and routing for alerts,
+// shared text and the check screens.
 void main() => runApp(const PausentryApp());
 
 /// Started by the Android notification listener in a headless engine.
@@ -34,19 +35,19 @@ class PausentryApp extends StatelessWidget {
         scaffoldBackgroundColor: const Color(0xFFF7F8FA),
         textTheme: const TextTheme(bodyLarge: TextStyle(fontSize: 20)),
       ),
-      home: const _SkeletonHome(),
+      home: const _HomeScreen(),
     );
   }
 }
 
-class _SkeletonHome extends StatefulWidget {
-  const _SkeletonHome();
+class _HomeScreen extends StatefulWidget {
+  const _HomeScreen();
 
   @override
-  State<_SkeletonHome> createState() => _SkeletonHomeState();
+  State<_HomeScreen> createState() => _HomeScreenState();
 }
 
-class _SkeletonHomeState extends State<_SkeletonHome> {
+class _HomeScreenState extends State<_HomeScreen> {
   /// The real deterministic engine for the demo screen (loads bundled data).
   late final Future<PausentryEngine> _demoEngine = PausentryEngine.load(
     rootBundle.loadString,

@@ -1,4 +1,4 @@
-// Pure Dart: do not import package:flutter here. Owner: Builder B.
+// Pure Dart: do not import package:flutter here.
 import '../models.dart';
 
 /// Tier 2: ground-truth checks the scammer's wording cannot fake.
@@ -6,7 +6,7 @@ abstract class FactChecker {
   Future<List<FactHit>> check(Indicators indicators);
 }
 
-/// Default until Builder B lands real checkers.
+/// A checker that finds nothing (tests, and the engine's no-data fallback).
 class NoFactChecker implements FactChecker {
   const NoFactChecker();
 

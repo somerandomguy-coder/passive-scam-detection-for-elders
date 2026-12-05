@@ -1,4 +1,4 @@
-// Pure Dart: do not import package:flutter here. Owner: Builder B (nam).
+// Pure Dart: do not import package:flutter here.
 //
 // Lookalike-domain checker (docs/02-engine-deep-dive.md §2.5).
 //
@@ -128,7 +128,7 @@ class LookalikeChecker implements FactChecker {
 
     // 3. Brand name inside an unofficial host, including subdomain stuffing
     //    like commbank.com.au.verify-login.help. Skip it when the extractor
-    //    already flagged the brand token: Builder A's H_BRAND_IN_UNOFFICIAL
+    //    already flagged the brand token: the H_BRAND_IN_UNOFFICIAL
     //    counts that case, so we don't add points twice.
     if (u.brandTokenInDomain == null) {
       final t = brandTokens.brandIn(skHost);

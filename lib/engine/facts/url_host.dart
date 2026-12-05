@@ -1,4 +1,4 @@
-// Pure Dart: do not import package:flutter here. Owner: Builder B (nam).
+// Pure Dart: do not import package:flutter here.
 import '../models.dart';
 
 /// The real host a URL points to, lowercased, without a trailing dot.

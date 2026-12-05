@@ -1,4 +1,4 @@
-// Pure Dart: do not import package:flutter here. Owner: Builder A.
+// Pure Dart: do not import package:flutter here.
 //
 // Tier-1 step 4 (docs/02 §2): the YAML rule engine.
 //
@@ -10,7 +10,7 @@ import 'models.dart';
 import 'normalise.dart';
 
 /// Display names for {brand} in `plain:` sentences, keyed by directory id.
-// DECISION: built-in until Builder B's directory exposes display names to the
+// DECISION: built-in until the directory (facts/directory.dart) exposes display names to the
 // engine; RuleSet.evaluate(brandNames: …) can override.
 const Map<String, String> kBrandDisplayNames = {
   'commbank': 'CommBank',
@@ -108,7 +108,7 @@ class RuleSet {
   ///
   /// [lexicons] maps a name ("safe_account" or "lex.safe_account") to its
   /// lines (see [parseLexicon]). [extraRules] takes rule maps in the same
-  /// shape, e.g. Builder B's `OfficialDirectory.generatedInvariantRules()`.
+  /// shape, e.g. `OfficialDirectory.generatedInvariantRules()`.
   ///
   /// Throws [FormatException] for anything malformed: an unknown key,
   /// operator or lexicon is a bug in the data, not something to skip quietly.
@@ -261,7 +261,7 @@ RegExp _compileLexicon(String name, List<String> lines) {
 const _ruleKeys = {
   'id', 'type', 'modality', 'match', 'points', 'floor', 'consequence',
   'tactic', 'plain', 'action', 'offset_by',
-  // Metadata, ignored by the engine (Builder B's generated rules use these).
+  // Metadata, ignored by the engine (directory-generated rules use these).
   'entity', 'generated_from', 'note',
 };
 
@@ -381,7 +381,7 @@ class _Parser {
         return (c) => want.contains(c.modality);
       case 'call_answer':
         return _callAnswer(id, v);
-      // Builder B's generated-rule shorthand (directory never_does).
+      // Directory-generated rule shorthand (directory never_does).
       case 'claimed_brand':
         return (c) => c.indicators.claimedBrand == '$v';
       case 'asks_contains':

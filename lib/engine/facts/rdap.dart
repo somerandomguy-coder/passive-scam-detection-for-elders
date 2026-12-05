@@ -1,4 +1,4 @@
-// Pure Dart: do not import package:flutter here. Owner: Builder B (nam).
+// Pure Dart: do not import package:flutter here.
 //
 // Domain age via RDAP (the modern WHOIS). This is the only fact check that
 // goes over the network. It sends ONLY a bare domain name (no path, no query,

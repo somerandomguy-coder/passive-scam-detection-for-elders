@@ -1,5 +1,5 @@
-// DEMO / PROTOTYPE. Owner of lib/ui: Builder C (karlie). Wired by nam for
-// the demo sprint; C's real screens replace this.
+// "Try an example": made-up messages only, so people can see how a check
+// works without using their own messages.
 //
 // Pick a made-up example (assets/data/demo/examples.json) → "Check this
 // message" → the REAL deterministic engine (rules + offline facts, no LLM, no

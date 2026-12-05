@@ -1,4 +1,4 @@
-// Pure Dart: do not import package:flutter here. Owner: Builder B (nam).
+// Pure Dart: do not import package:flutter here.
 //
 // Known-bad link lists (OpenPhish, URLhaus, our demo list) held as hash sets.
 // Lookups are local: nothing about the message leaves the phone.

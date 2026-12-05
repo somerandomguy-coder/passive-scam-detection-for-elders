@@ -1,4 +1,4 @@
-// Pure Dart: do not import package:flutter here. Owner: Builder B (nam).
+// Pure Dart: do not import package:flutter here.
 //
 // Local small LLM through Ollama's /api/chat (streaming NDJSON).
 // On a phone over USB: `adb reverse tcp:11434 tcp:11434`.

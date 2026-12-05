@@ -1,4 +1,4 @@
-// Pure Dart: do not import package:flutter here. Owner: Builder B (nam).
+// Pure Dart: do not import package:flutter here.
 //
 // Small, dependency-free helpers for spotting disguised domains:
 //   * punycode decoding (RFC 3492), so `xn--cmmbank-8of` reads as `cοmmbank`

@@ -206,7 +206,7 @@ void main() {
       expect(sys, contains('set up only 3 days ago'));
       expect(sys, contains('phone: 13 2221'));
       expect(sys, contains('app: CommBank app'));
-      expect(sys, contains('Never say "safe"'));
+      expect(sys, contains('Never use the word "safe"'));
       // Never the message itself, not even the redacted excerpt.
       expect(sys, isNot(contains('SUSPENDED')));
     });

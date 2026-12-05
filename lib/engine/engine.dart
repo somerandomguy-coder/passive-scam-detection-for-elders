@@ -1,7 +1,6 @@
 // Pure Dart: do not import package:flutter here.
 //
-// Deterministic engine (demo integration, written by nam for the sprint;
-// Builder A owns this file and may replace the scoring with A3):
+// The deterministic engine:
 //   normalise → redact → extract (A1) → rules (A2) → offline facts (B2)
 //   → score (docs/02 §4) → recommend (templates, generic actions only).
 // No LLM. No network (facts are built without an http client).

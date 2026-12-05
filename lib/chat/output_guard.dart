@@ -1,4 +1,4 @@
-// Pure Dart: do not import package:flutter here. Owner: Builder B (nam).
+// Pure Dart: do not import package:flutter here.
 //
 // Output guard (docs/02-engine-deep-dive.md §6.3). Cheap code that checks
 // every LLM reply BEFORE the user sees it. The LLM never decides

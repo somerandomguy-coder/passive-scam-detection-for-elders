@@ -1,4 +1,4 @@
-// Pure Dart: do not import package:flutter here. Owner: Builder A.
+// Pure Dart: do not import package:flutter here.
 //
 // Tier-1 step 1 (docs/02 §1): undo cheap obfuscation before anything else.
 //
