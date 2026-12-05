@@ -58,6 +58,24 @@ class MessageChecksController extends ChangeNotifier {
     status = await api.setApps(apps.toList());
   });
 
+  /// The evening summary notification on/off.
+  Future<void> setSummary(bool on) =>
+      _busy(() async => status = await api.setSummary(on));
+
+  /// Trial only: show today's summary notification now.
+  Future<void> showSummaryNow() => _busy(api.showSummaryNow);
+
+  /// Set-and-forget step 1: allow Pausentry's notifications.
+  Future<void> allowNotifications() => _busy(() async {
+    await api.requestPostNotifications();
+    status = await api.getStatus();
+  });
+
+  /// Set-and-forget "Turn on Pausentry": marks checks on. The permission
+  /// steps are then walked through one at a time (see OnboardingScreen).
+  Future<void> enable() =>
+      _busy(() async => status = await api.setEnabled(true));
+
   Future<OpenPayload?> takeLaunchPayload() async {
     try {
       return await api.takeLaunchPayload();

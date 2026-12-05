@@ -8,6 +8,42 @@ class KnownApp {
   const KnownApp(this.id, this.label);
 }
 
+/// Today's numbers from the phone (set-and-forget Home and summary).
+/// Counts only: nothing about any single message.
+class TodayCounts {
+  final int checked;
+
+  /// Warnings that said STOP (looked like a scam).
+  final int stop;
+
+  /// Warnings that said CHECK (worth checking first).
+  final int check;
+
+  /// Messages whose app hid the words, so they couldn't be checked.
+  final int unreadable;
+
+  const TodayCounts({
+    this.checked = 0,
+    this.stop = 0,
+    this.check = 0,
+    this.unreadable = 0,
+  });
+
+  int get warnings => stop + check;
+
+  static int _n(Object? v) => v is int && v > 0 ? v : 0;
+
+  factory TodayCounts.fromMap(Object? raw) {
+    if (raw is! Map) return const TodayCounts();
+    return TodayCounts(
+      checked: _n(raw['checked']),
+      stop: _n(raw['stop']),
+      check: _n(raw['check']),
+      unreadable: _n(raw['unreadable']),
+    );
+  }
+}
+
 class MessageCheckStatus {
   /// The user granted Android "Notification access" to Pausentry.
   final bool accessGranted;
@@ -22,6 +58,10 @@ class MessageCheckStatus {
   final List<String> apps;
   final List<KnownApp> knownApps;
 
+  /// The evening "Pausentry today" notification is on.
+  final bool summaryOn;
+  final TodayCounts today;
+
   const MessageCheckStatus({
     this.accessGranted = false,
     this.notificationsAllowed = false,
@@ -30,7 +70,12 @@ class MessageCheckStatus {
     this.paused = false,
     this.apps = const [],
     this.knownApps = const [],
+    this.summaryOn = true,
+    this.today = const TodayCounts(),
   });
+
+  /// The required setup steps are done (notifications + Notification access).
+  bool get setUp => enabled && accessGranted && notificationsAllowed;
 
   /// Checks are actually running.
   bool get active => enabled && accessGranted && !paused;
@@ -50,6 +95,8 @@ class MessageCheckStatus {
           for (final a in (m['knownApps'] as List?) ?? const [])
             KnownApp('${(a as Map)['id']}', '${a['label']}'),
         ],
+        summaryOn: m['summaryOn'] != false,
+        today: TodayCounts.fromMap(m['today']),
       );
 }
 
@@ -151,6 +198,12 @@ abstract class MessageChecksApi {
   Future<MessageCheckStatus> setPaused(bool paused);
   Future<MessageCheckStatus> setApps(List<String> apps);
 
+  /// Turns the evening summary notification on or off.
+  Future<MessageCheckStatus> setSummary(bool on);
+
+  /// Trial only: post today's summary now, to see what it looks like.
+  Future<void> showSummaryNow();
+
   /// The warning screen closed: stop showing over the lock screen.
   Future<void> alertClosed();
 
@@ -193,6 +246,12 @@ class MethodChannelMessageChecksApi implements MessageChecksApi {
   @override
   Future<MessageCheckStatus> setApps(List<String> apps) =>
       _status('setApps', apps);
+
+  @override
+  Future<MessageCheckStatus> setSummary(bool on) => _status('setSummary', on);
+
+  @override
+  Future<void> showSummaryNow() => _ch.invokeMethod('showSummaryNow');
 
   @override
   Future<void> alertClosed() async {
