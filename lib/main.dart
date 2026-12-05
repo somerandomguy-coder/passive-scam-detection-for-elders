@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 import 'engine/engine.dart';
 import 'engine/models.dart';
@@ -32,6 +33,10 @@ class _SkeletonHome extends StatefulWidget {
 
 class _SkeletonHomeState extends State<_SkeletonHome> {
   final _engine = PausentryEngine();
+
+  /// The real deterministic engine for the demo screen (loads bundled data).
+  late final Future<PausentryEngine> _demoEngine =
+      PausentryEngine.load(rootBundle.loadString);
   Verdict? _verdict;
 
   Future<void> _run(Modality modality) async {
@@ -67,7 +72,7 @@ class _SkeletonHomeState extends State<_SkeletonHome> {
             const SizedBox(height: 16),
             OutlinedButton(
               onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                  builder: (_) => const DemoCheckScreen())),
+                  builder: (_) => DemoCheckScreen(engine: _demoEngine))),
               child: const Padding(
                 padding: EdgeInsets.all(16),
                 child: Text('Try a demo message', style: TextStyle(fontSize: 22)),
