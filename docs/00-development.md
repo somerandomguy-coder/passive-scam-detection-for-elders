@@ -116,22 +116,21 @@ flutter build web --release      # the files Vercel serves, in build/web
 ```
 `build/web` is plain static files; any static server works for a quick look.
 
-**Deploy (Vercel).** Vercel can't build Flutter, so `.github/workflows/web-demo.yml` builds
-on GitHub Actions and uploads `build/web` with the Vercel CLI:
-- every pull request: `analyze`, `test` and a web build (no deploy);
-- every push to `main`: the same, then a production deploy.
+**Deploy (Vercel).** Vercel builds straight from GitHub, like any other web project.
+Its build image has no Flutter, so `vercel.json` runs `tool/vercel_build.sh`, which installs
+the pinned Flutter (3.47.9) and builds `build/web`. After the one-time import:
+- every push to `main` deploys to production;
+- every pull request gets its own preview link from Vercel.
 
-One-time setup (the repo owner does this; it needs their Vercel login):
-1. `npm i -g vercel`, then `vercel login`.
-2. In the repo folder, `vercel link` and create a new project (for example `pausentry`).
-   This writes `.vercel/project.json` (git-ignored) with `orgId` and `projectId`.
-3. Create a token at <https://vercel.com/account/tokens>.
-4. In GitHub: **Settings → Secrets and variables → Actions → New repository secret**, add
-   `VERCEL_TOKEN` (step 3), `VERCEL_ORG_ID` (`orgId`) and `VERCEL_PROJECT_ID` (`projectId`).
-5. Run the **Web demo** workflow (Actions tab → Run workflow) or push to `main`. The URL is
-   in the Vercel dashboard, usually `https://<project>.vercel.app`.
+One-time setup (the repo owner, with their Vercel login):
+1. In Vercel: **Add New… → Project → Import** this GitHub repository.
+2. Leave the settings as they are (`vercel.json` sets the build command and output folder).
+   Framework preset: **Other**. Root directory: the repo root.
+3. **Deploy.** The first build takes about 3–5 minutes (it downloads Flutter). The URL is in
+   the Vercel dashboard, usually `https://<project>.vercel.app`.
 
-Until the secrets exist, the deploy step is skipped and the workflow still passes.
+To change the Flutter version, change it in `pubspec.yaml`, `tool/vercel_build.sh` and
+`.github/workflows/web-demo.yml` together.
 
-Manual deploy, without Actions: `flutter build web --release`, then
-`vercel deploy build/web --prod`.
+`.github/workflows/web-demo.yml` only checks: `analyze`, `test` and a web build on every pull
+request. It needs no secrets.

@@ -25,7 +25,7 @@ Legend: ✅ built and tested · 🟡 built but not used, or partly built · ❌ 
 | Adaptive yes/no call questions | ❌ | Rules already reference `q_*` ids, but `assets/data/call_questions.yaml` and the tree logic don't exist |
 | New-message checks (Notification access) | ✅ | `MessageCheckService.kt` + real engine in a headless Dart isolate. **Goes beyond the v1 spec** (see §4) |
 | Pausentry voice line (dial-in) | ❌ | Stretch in v1 |
-| Web demo in a browser | ✅ | `lib/web_demo/`: same screens and engine, made-up messages only. Android-only parts are stubbed; deployed to Vercel by `.github/workflows/web-demo.yml` ([docs/00 §9](00-development.md#9-web-demo)) |
+| Web demo in a browser | ✅ | `lib/web_demo/`: same screens and engine, made-up messages only. Android-only parts are stubbed; deployed by Vercel from GitHub (`vercel.json`, `tool/vercel_build.sh`) ([docs/00 §9](00-development.md#9-web-demo)) |
 
 ### T1: deterministic sieve
 | Part | Status | Evidence / gap |
