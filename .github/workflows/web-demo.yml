@@ -1,0 +1,45 @@
+# Web demo checks: analyze, test and build for the browser on every pull
+# request and push to main. Deploying is Vercel's job: it builds from GitHub
+# with tool/vercel_build.sh (see vercel.json and docs/00-development.md §9).
+name: Web demo
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-demo-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Same pin as pubspec.yaml and tool/vercel_build.sh. Don't move to 3.48+ (docs/03 §6).
+  FLUTTER_VERSION: 3.47.9
+
+jobs:
+  check-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Flutter ${{ env.FLUTTER_VERSION }}
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" \
+            https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Check
+        run: |
+          flutter --disable-analytics
+          flutter --version
+          flutter pub get
+          flutter analyze
+          flutter test
+
+      - name: Build web
+        run: flutter build web --release --no-wasm-dry-run

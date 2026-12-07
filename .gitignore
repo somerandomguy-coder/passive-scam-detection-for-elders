@@ -46,3 +46,8 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Vercel CLI link (holds project/org ids)
+.vercel/
+# Flutter SDK installed by tool/vercel_build.sh
+.flutter-sdk/

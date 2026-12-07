@@ -15,10 +15,14 @@ import 'verdict_card.dart';
 class CallCheckScreen extends StatefulWidget {
   final Future<PausentryEngine> engine;
   final InputsApi inputs;
+
+  /// Where the check runs, for the privacy line ("this device" on web).
+  final String device;
   const CallCheckScreen({
     super.key,
     required this.engine,
     required this.inputs,
+    this.device = 'this phone',
   });
 
   @override
@@ -177,10 +181,10 @@ class _CallCheckScreenState extends State<CallCheckScreen> {
               style: body,
             ),
             const SizedBox(height: 4),
-            const Text(
-              'We never listen to the call. Your words stay on this phone '
-              'and are not saved.',
-              style: TextStyle(fontSize: 18, height: 1.4, color: kInk),
+            Text(
+              'We never listen to the call. Your words stay on '
+              '${widget.device} and are not saved.',
+              style: const TextStyle(fontSize: 18, height: 1.4, color: kInk),
             ),
             const SizedBox(height: 12),
             if (_speech) ...[

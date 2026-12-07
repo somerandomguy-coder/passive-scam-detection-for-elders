@@ -67,11 +67,15 @@ class SimulatedVerdictScreen extends StatelessWidget {
 
   /// Opens the paste check, to check the full message with the real engine.
   final VoidCallback? onCheckFully;
+
+  /// Where the check ran, for the labels ("this device" in the web demo).
+  final String device;
   const SimulatedVerdictScreen({
     super.key,
     required this.payload,
     required this.rules,
     this.onCheckFully,
+    this.device = 'this phone',
   });
 
   @override
@@ -127,7 +131,7 @@ class SimulatedVerdictScreen extends StatelessWidget {
                 children: [
                   Text(
                     engine
-                        ? 'PROTOTYPE · checked on this phone'
+                        ? 'PROTOTYPE · checked on $device'
                         : 'SIMULATED CHECK · demo rules',
                     style: TextStyle(
                       fontSize: 16,
@@ -194,7 +198,7 @@ class SimulatedVerdictScreen extends StatelessWidget {
             Text(
               engine
                   ? 'This is a trial feature. Pausentry checked the message on '
-                        'this phone with its rules. It did not save the message.'
+                        '$device with its rules. It did not save the message.'
                   : 'This is a trial feature. The result comes from simple demo '
                         'rules, not a full check. Pausentry did not save the message.',
               style: const TextStyle(fontSize: 18, height: 1.4, color: ink),
