@@ -23,12 +23,16 @@ class PasteCheckScreen extends StatefulWidget {
 
   /// Text shared or selected in another app: filled in and checked at once.
   final String? initialText;
+
+  /// Where the check runs, for the privacy line ("this device" on web).
+  final String device;
   const PasteCheckScreen({
     super.key,
     required this.engine,
     this.fromApp,
     this.inputs,
     this.initialText,
+    this.device = 'this phone',
   });
 
   @override
@@ -131,18 +135,21 @@ class _PasteCheckScreenState extends State<PasteCheckScreen> {
           padding: const EdgeInsets.all(20),
           children: [
             Text(
+              // Screenshots only where they can be read (not on web).
               widget.fromApp == null
-                  ? 'Paste the message you are not sure about, or pick a '
-                        'screenshot of it.'
+                  ? (widget.inputs == null
+                        ? 'Paste or type the message you are not sure about.'
+                        : 'Paste the message you are not sure about, or pick a '
+                              'screenshot of it.')
                   : 'We could not read your new ${widget.fromApp} message. '
-                        'Copy it from ${widget.fromApp} and paste it here, or '
-                        'take a screenshot of it and pick it here.',
+                        'Copy it from ${widget.fromApp} and paste it here'
+                        '${widget.inputs == null ? '.' : ', or take a screenshot of it and pick it here.'}',
               style: body,
             ),
             const SizedBox(height: 8),
-            const Text(
-              'It stays on this phone and is not saved.',
-              style: TextStyle(fontSize: 18, height: 1.4, color: kInk),
+            Text(
+              'It stays on ${widget.device} and is not saved.',
+              style: const TextStyle(fontSize: 18, height: 1.4, color: kInk),
             ),
             const SizedBox(height: 16),
             TextField(

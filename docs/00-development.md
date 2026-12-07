@@ -10,6 +10,7 @@ sending you a scam.
 | Android SDK + platform-tools | Current | `flutter doctor --android-licenses` |
 | An Android phone | Android 10+ (13+ for every feature) | Developed on a Samsung Galaxy A26 |
 | Ollama (optional) | Any | Only for the chat work in `lib/chat/` |
+| Chrome (optional) | Any | Only for the web demo (§9) |
 
 ## 2. Build and test
 ```bash
@@ -83,3 +84,52 @@ dart run tool/bench_chat.dart <model> ...    # guard pass rate, reading grade, l
 - Work on a short-lived branch (`feat/…`, `fix/…`, `docs/…`, `chore/…`) and open a pull request into `main`.
 - `ux/*` branches are long-lived experiments. Don't merge them until one is chosen (roadmap Phase 2).
 - Tags mark demos: `demo-2026-12-05`, `live-checks-trial-2026-12-05`.
+
+## 9. Web demo
+A browser build lets anyone try Pausentry from a link, with made-up messages only. It is a
+demo, not a second product: the real app is Android.
+
+**What's different on the web** (all keyed on `PausentryApp.webDemo`, which is `kIsWeb`;
+Android builds never take these paths):
+- A banner says it's a demo with made-up messages, and that the real app runs on Android.
+- A **demo panel** replaces "Check new message alerts". Each button pretends a made-up
+  message arrived, like `tool/send_test_message.sh` does over USB. The message goes through
+  the same steps as `MessageCheckService.kt`: too short → nothing; hidden content →
+  "couldn't read it" reminder; otherwise the real engine via `lib/background_check.dart`.
+  A pretend notification then shows the same wording and buttons as the Android one, and
+  "See why" or "I already replied or paid" opens the usual STOP / CHECK / PROTECT screen.
+- The messages are in `assets/data/demo/web_demo_messages.json`, copied from
+  `send_test_message.sh` and `examples.json`. Add new ones there, made-up only (invented web
+  addresses, no real names or numbers). Links show as `[link]`.
+- Notification access, full-screen warnings, screenshot OCR, speech and share intake are
+  Kotlin, so `lib/web_demo/web_stubs.dart` reports them as unavailable. Screens fall back to
+  typing, the same as on a phone without the feature.
+- The engine, rules and YAML/JSON data load from the bundled assets as they do on Android.
+  Chat isn't connected to any screen yet, so nothing calls Ollama on the web.
+
+**Run it locally**
+```bash
+flutter run -d chrome            # hot reload while you work
+flutter build web --release      # the files Vercel serves, in build/web
+```
+`build/web` is plain static files; any static server works for a quick look.
+
+**Deploy (Vercel).** Vercel can't build Flutter, so `.github/workflows/web-demo.yml` builds
+on GitHub Actions and uploads `build/web` with the Vercel CLI:
+- every pull request: `analyze`, `test` and a web build (no deploy);
+- every push to `main`: the same, then a production deploy.
+
+One-time setup (the repo owner does this; it needs their Vercel login):
+1. `npm i -g vercel`, then `vercel login`.
+2. In the repo folder, `vercel link` and create a new project (for example `pausentry`).
+   This writes `.vercel/project.json` (git-ignored) with `orgId` and `projectId`.
+3. Create a token at <https://vercel.com/account/tokens>.
+4. In GitHub: **Settings → Secrets and variables → Actions → New repository secret**, add
+   `VERCEL_TOKEN` (step 3), `VERCEL_ORG_ID` (`orgId`) and `VERCEL_PROJECT_ID` (`projectId`).
+5. Run the **Web demo** workflow (Actions tab → Run workflow) or push to `main`. The URL is
+   in the Vercel dashboard, usually `https://<project>.vercel.app`.
+
+Until the secrets exist, the deploy step is skipped and the workflow still passes.
+
+Manual deploy, without Actions: `flutter build web --release`, then
+`vercel deploy build/web --prod`.

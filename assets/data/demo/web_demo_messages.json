@@ -1,0 +1,49 @@
+{
+  "note": "Made-up messages for the WEB DEMO panel only (lib/web_demo/). Not real messages. They are the same texts as tool/send_test_message.sh and examples.json, so the browser demo shows what a debug build does when those messages arrive. Web addresses are invented and are shown to the user as [link]. Never add real people's names, real phone numbers or real web addresses. 'then: acted' means the demo also taps 'I already replied or paid' on the warning. 'expect' is the button's short hint: never say 'safe'.",
+  "app": "Messages",
+  "messages": [
+    {
+      "id": "stop",
+      "label": "Fake CommBank scam text",
+      "expect": "STOP warning",
+      "sender": "CommBank",
+      "text": "CommBank: your account is locked due to unusual activity. Verify now at commbank-secure-login.help"
+    },
+    {
+      "id": "anz_login",
+      "label": "Fake ANZ login request",
+      "expect": "STOP warning",
+      "sender": "ANZ Alerts",
+      "text": "ANZ: We noticed a sign-in from a new device. Reply with your login ID and password within 30 minutes or your account will be closed."
+    },
+    {
+      "id": "toll_paid",
+      "label": "Fake toll text, then \"I already paid\"",
+      "expect": "Protect steps",
+      "sender": "Linkt",
+      "text": "Linkt: Your toll account has an unpaid balance. Pay within 24 hours to avoid a late fee: https://linkt-au-pay.help/pay",
+      "then": "acted"
+    },
+    {
+      "id": "check",
+      "label": "\"Hi Mum\" money request",
+      "expect": "CHECK note",
+      "sender": "Unknown number",
+      "text": "Hi Mum, I dropped my phone and this is my new number. Can you help me pay a bill today? I'll pay you back tomorrow."
+    },
+    {
+      "id": "normal",
+      "label": "Ordinary message",
+      "expect": "No warning",
+      "sender": "Sam",
+      "text": "Hi Nan, are we still on for lunch on Sunday at 12? Love, Sam"
+    },
+    {
+      "id": "hidden",
+      "label": "Photo message",
+      "expect": "\"Couldn't read it\" reminder",
+      "sender": "Sam",
+      "text": "Sam sent you a photo."
+    }
+  ]
+}

@@ -139,7 +139,10 @@ tool/send_test_message.sh stop      # a fake bank scam → STOP warning
 tool/send_test_message.sh normal    # an ordinary message → no warning
 ```
 
-Everything else, including the local LLM and the UX experiment builds, is in the
+No phone? `flutter run -d chrome` runs the web demo, with buttons that pretend those
+messages arrived.
+
+Everything else, including the local LLM, the web demo and the UX experiment builds, is in the
 [development guide](docs/00-development.md).
 
 ## Project layout
@@ -148,6 +151,7 @@ Everything else, including the local LLM and the UX experiment builds, is in the
 lib/engine/        Pure-Dart detection engine (no Flutter imports): rules, facts, scoring
 lib/chat/          Chat model interface, Ollama client, template fallback, output guard
 lib/ui/            Check screens, verdict card, message-check settings
+lib/web_demo/      Browser demo only: demo panel, pretend notifications, Android stubs
 android/…/kotlin/  Notification listener, warnings, OCR, speech, share intake
 assets/data/       Rules, word lists, official directory, phishing lists, all wording
 schema/            The open "second-opinion verdict" JSON format
