@@ -4,6 +4,8 @@
 // The pretend notification says what MessageCheckNotifications.kt says on a
 // phone (same titles, same buttons), and its sentences come only from the
 // real engine via lib/background_check.dart. Nothing here decides a band.
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../engine/engine.dart';
@@ -24,7 +26,15 @@ class DemoArrival {
 class WebDemoController extends ChangeNotifier {
   final Future<PausentryEngine> engine;
   final Future<String> Function(String assetPath) read;
-  WebDemoController({required this.engine, required this.read});
+
+  /// Called before a message "arrives" (the app returns to its home screen,
+  /// where the pretend notification shows).
+  final VoidCallback? beforeSend;
+  WebDemoController({
+    required this.engine,
+    required this.read,
+    this.beforeSend,
+  });
 
   WebDemoData? data;
   UnreadableCheck? _unreadable;
@@ -46,6 +56,7 @@ class WebDemoController extends ChangeNotifier {
   Future<void> send(WebDemoMessage m) async {
     final data = this.data, unreadable = _unreadable;
     if (data == null || unreadable == null || busy) return;
+    beforeSend?.call();
     busy = true;
     current = null;
     notifyListeners();
@@ -68,6 +79,155 @@ class WebDemoController extends ChangeNotifier {
   void dismiss() {
     current = null;
     notifyListeners();
+  }
+}
+
+/// The page around the app. Wide screen (a laptop): the app sits in a phone
+/// frame with the banner and demo panel beside it. Narrow screen (a phone):
+/// the app fills the screen and the home screen shows them inline.
+class WebDemoShell extends StatelessWidget {
+  final WebDemoController controller;
+  final Widget child;
+  const WebDemoShell({
+    super.key,
+    required this.controller,
+    required this.child,
+  });
+
+  static const _background = Color(0xFFDCE3E6);
+  static const _phoneWidth = 412.0;
+  static const _sideWidth = 400.0;
+  static const _gap = 48.0;
+
+  /// True when the demo panel is beside the phone, not on the home screen.
+  static bool besidePhone(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_ShellScope>()?.beside ??
+      false;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: _background,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final beside =
+              box.maxWidth >= _phoneWidth + _gap + _sideWidth + 48 &&
+              box.maxHeight >= 640;
+          if (!beside) {
+            return _ShellScope(
+              beside: false,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 560),
+                  child: child,
+                ),
+              ),
+            );
+          }
+          final height = math.min(box.maxHeight - 48, 880.0);
+          return _ShellScope(
+            beside: true,
+            child: Center(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: _sideWidth,
+                    height: height,
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: _SidePanel(controller: controller),
+                    ),
+                  ),
+                  const SizedBox(width: _gap),
+                  _PhoneFrame(width: _phoneWidth, height: height, child: child),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ShellScope extends InheritedWidget {
+  final bool beside;
+  const _ShellScope({required this.beside, required super.child});
+
+  @override
+  bool updateShouldNotify(_ShellScope old) => old.beside != beside;
+}
+
+class _PhoneFrame extends StatelessWidget {
+  final double width;
+  final double height;
+  final Widget child;
+  const _PhoneFrame({
+    required this.width,
+    required this.height,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1B2326),
+        borderRadius: BorderRadius.circular(44),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x33000000),
+            blurRadius: 30,
+            offset: Offset(0, 12),
+          ),
+        ],
+      ),
+      child: ClipRRect(borderRadius: BorderRadius.circular(34), child: child),
+    );
+  }
+}
+
+class _SidePanel extends StatelessWidget {
+  final WebDemoController controller;
+  const _SidePanel({required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'Pausentry',
+            style: TextStyle(
+              fontSize: 36,
+              fontWeight: FontWeight.w800,
+              color: Color(0xFF17313A),
+            ),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'A calm second opinion on suspicious texts and calls, for '
+            'older Australians.',
+            style: TextStyle(fontSize: 18, height: 1.4, color: kInk),
+          ),
+          const SizedBox(height: 16),
+          const WebDemoBanner(),
+          const SizedBox(height: 16),
+          WebDemoPanel(controller: controller),
+          const SizedBox(height: 12),
+          const Text(
+            'You can also use the phone: check a message, check a phone '
+            'call, or try an example.',
+            style: TextStyle(fontSize: 16, height: 1.4, color: kInk),
+          ),
+        ],
+      ),
+    );
   }
 }
 

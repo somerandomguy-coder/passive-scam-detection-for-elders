@@ -25,14 +25,37 @@ void backgroundMain() => runBackgroundChecker();
 
 final _navigator = GlobalKey<NavigatorState>();
 
-class PausentryApp extends StatelessWidget {
+class PausentryApp extends StatefulWidget {
   /// Browser build: Android-only parts are stubbed and a demo panel pretends
   /// made-up messages arrive. Android builds are never in demo mode.
   final bool webDemo;
   const PausentryApp({super.key, this.webDemo = kIsWeb});
 
   @override
+  State<PausentryApp> createState() => _PausentryAppState();
+}
+
+class _PausentryAppState extends State<PausentryApp> {
+  /// The real deterministic engine for the check screens (bundled data).
+  late final Future<PausentryEngine> _engine = PausentryEngine.load(
+    rootBundle.loadString,
+  );
+
+  /// Web demo only: pretend made-up messages arrive. Lives here (above the
+  /// navigator) so the demo panel can sit beside the phone on wide screens.
+  late final WebDemoController? _demo = widget.webDemo
+      ? (WebDemoController(
+          engine: _engine,
+          read: rootBundle.loadString,
+          // A message "arrives" while another screen is open: go home,
+          // where the pretend notification shows.
+          beforeSend: () => _navigator.currentState?.popUntil((r) => r.isFirst),
+        )..load())
+      : null;
+
+  @override
   Widget build(BuildContext context) {
+    final demo = _demo;
     return MaterialApp(
       title: 'Pausentry',
       debugShowCheckedModeBanner: false,
@@ -42,37 +65,36 @@ class PausentryApp extends StatelessWidget {
         scaffoldBackgroundColor: const Color(0xFFF7F8FA),
         textTheme: const TextTheme(bodyLarge: TextStyle(fontSize: 20)),
       ),
-      home: _HomeScreen(webDemo: webDemo),
-      // Web demo on a wide screen: phone width, centred, so it reads like
-      // the app rather than a stretched page.
-      builder: webDemo
-          ? (context, child) => ColoredBox(
-              color: const Color(0xFFDCE3E6),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 560),
-                  child: child,
-                ),
-              ),
-            )
-          : null,
+      home: _HomeScreen(webDemo: widget.webDemo, engine: _engine, demo: demo),
+      // Web demo: on a wide screen the app sits in a phone frame with the
+      // demo panel beside it; on a phone it fills the screen.
+      builder: demo == null
+          ? null
+          : (context, child) => WebDemoShell(
+              controller: demo,
+              child: child ?? const SizedBox(),
+            ),
     );
   }
 }
 
 class _HomeScreen extends StatefulWidget {
   final bool webDemo;
-  const _HomeScreen({required this.webDemo});
+  final Future<PausentryEngine> engine;
+  final WebDemoController? demo;
+  const _HomeScreen({
+    required this.webDemo,
+    required this.engine,
+    required this.demo,
+  });
 
   @override
   State<_HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<_HomeScreen> {
-  /// The real deterministic engine for the demo screen (loads bundled data).
-  late final Future<PausentryEngine> _demoEngine = PausentryEngine.load(
-    rootBundle.loadString,
-  );
+  /// The real deterministic engine for the check screens.
+  Future<PausentryEngine> get _demoEngine => widget.engine;
 
   /// Message checks (trial, Android only; a stub that stays off on web).
   late final _checks = MessageChecksController(
@@ -90,10 +112,7 @@ class _HomeScreenState extends State<_HomeScreen> {
   String get _device => widget.webDemo ? 'this device' : 'this phone';
 
   /// Web demo only: pretend made-up messages arrive.
-  late final WebDemoController? _demo = widget.webDemo
-      ? (WebDemoController(engine: _demoEngine, read: rootBundle.loadString)
-          ..load())
-      : null;
+  WebDemoController? get _demo => widget.demo;
 
   @override
   void initState() {
@@ -218,13 +237,15 @@ class _HomeScreenState extends State<_HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final demo = _demo;
+    // Wide screen: banner and demo panel sit beside the phone frame instead.
+    final demoInline = demo != null && !WebDemoShell.besidePhone(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Pausentry')),
       body: _withDemoNotification(
         ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
           children: [
-            if (demo != null) ...[
+            if (demoInline) ...[
               const WebDemoBanner(),
               const SizedBox(height: 20),
             ],
@@ -272,9 +293,9 @@ class _HomeScreenState extends State<_HomeScreen> {
             const SizedBox(height: 16),
             // Web: no notification listener, so the demo panel pretends a
             // message arrived instead.
-            if (demo != null)
+            if (demoInline)
               WebDemoPanel(controller: demo)
-            else
+            else if (demo == null)
               ListenableBuilder(
                 listenable: _checks,
                 builder: (_, _) => _checks.status.enabled

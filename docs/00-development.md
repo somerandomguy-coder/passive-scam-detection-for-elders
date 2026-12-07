@@ -92,6 +92,8 @@ demo, not a second product: the real app is Android.
 **What's different on the web** (all keyed on `PausentryApp.webDemo`, which is `kIsWeb`;
 Android builds never take these paths):
 - A banner says it's a demo with made-up messages, and that the real app runs on Android.
+- On a wide screen (a laptop) the app sits in a phone frame, with the banner and the demo
+  panel beside it. On a phone the app fills the screen and both sit on the home screen.
 - A **demo panel** replaces "Check new message alerts". Each button pretends a made-up
   message arrived, like `tool/send_test_message.sh` does over USB. The message goes through
   the same steps as `MessageCheckService.kt`: too short → nothing; hidden content →

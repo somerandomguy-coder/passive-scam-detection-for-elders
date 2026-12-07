@@ -179,6 +179,34 @@ void main() {
       expect(find.textContaining('STOP.'), findsNothing);
     });
 
+    testWidgets('wide screen: panel beside the phone, works from any screen', (
+      t,
+    ) async {
+      t.view.physicalSize = const Size(2800, 1800); // 1400 × 900 logical
+      t.view.devicePixelRatio = 2;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(const PausentryApp(webDemo: true));
+      await settle(t);
+      // Banner and buttons once each: beside the phone, not on its home.
+      expect(find.textContaining('This is a web demo.'), findsOneWidget);
+      expect(find.text('Fake CommBank scam text'), findsOneWidget);
+      final phone = t.getRect(find.text('A second opinion before you act.'));
+      final button = t.getRect(find.text('Fake CommBank scam text'));
+      expect(button.right, lessThan(phone.left));
+
+      // From another screen: the app returns home and the warning shows.
+      await t.tap(find.text('Check a phone call'));
+      await settle(t);
+      await send(t, 'Fake CommBank scam text');
+      expect(
+        find.text('STOP. This Messages message looks like a scam'),
+        findsOneWidget,
+      );
+      await t.tap(find.text('See why'));
+      await settle(t);
+      expect(find.text('STOP. This looks like a scam.'), findsOneWidget);
+    });
+
     testWidgets('Android build shows no demo parts', (t) async {
       tall(t);
       await t.pumpWidget(const PausentryApp(webDemo: false));
